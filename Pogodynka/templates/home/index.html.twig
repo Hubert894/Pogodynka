@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pogodynka{% endblock %}
+
+{% block body %}
+<div class="page">
+    <header class="header">
+        <a class="brand" href="{{ path('home') }}">
+            <img class="brand__mark" src="/images/logo-mark.png" alt="">
+            <span class="brand__name">Pogodynka</span>
+        </a>
+        <a class="admin-link" href="#">Panel administratora <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <form class="search" action="#" method="get" role="search">
+        <span class="search__icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="11" cy="11" r="6.5" stroke="#D3D5ED" stroke-width="1.8"/>
+                <path d="M16.5 16.5L20 20" stroke="#D3D5ED" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+        </span>
+        <input class="search__input" type="search" name="q" placeholder="Szukaj miejscowości" autocomplete="off">
+    </form>
+
+    <section class="hero">
+        <div class="hero__content">
+            <p class="hero__date">WTOREK / 24 LISTOPADA 2026</p>
+            <h1 class="hero__city">Szczecin</h1>
+            <div class="hero__row">
+                <p class="hero__temp">8°</p>
+                <div class="hero__meta">
+                    <p class="hero__cond">Częściowe zachmurzenie</p>
+                    <p class="hero__feels">Odczuwalna 6°</p>
+                </div>
+            </div>
+            <p class="hero__minmax"><span>↓ Min. 4°</span><span>↑ Maks. 9°</span></p>
+        </div>
+        <div class="hero__art" aria-hidden="true">
+            <img class="hero__illustration" src="/images/hero-weather.png" alt="">
+        </div>
+    </section>
+
+    <div class="forecast-head">
+        <h2 class="forecast-head__title">Prognoza pogody</h2>
+        <div class="toggle" role="group" aria-label="Tryb prognozy">
+            <button type="button" class="toggle__btn toggle__btn--active">Co 3 godziny</button>
+            <button type="button" class="toggle__btn">Dzienna</button>
+        </div>
+    </div>
+
+    <div class="forecast-grid">
+        <section class="panel panel--hours">
+            <h3 class="panel__title">Najbliższe godziny</h3>
+            <div class="hours">
+                <article class="hour">
+                    <p class="hour__time">09:00</p>
+                    <img class="hour__icon" src="/images/wx-suncloud.png" alt="">
+                    <p class="hour__temp">6°</p>
+                    <p class="hour__precip"><strong>10%</strong> opadów</p>
+                </article>
+                <article class="hour hour--active">
+                    <p class="hour__time">12:00</p>
+                    <img class="hour__icon" src="/images/wx-suncloud.png" alt="">
+                    <p class="hour__temp">8°</p>
+                    <p class="hour__precip"><strong>10%</strong> opadów</p>
+                </article>
+                <article class="hour">
+                    <p class="hour__time">15:00</p>
+                    <img class="hour__icon" src="/images/wx-sun.svg" alt="">
+                    <p class="hour__temp">9°</p>
+                    <p class="hour__precip"><strong>15%</strong> opadów</p>
+                </article>
+                <article class="hour">
+                    <p class="hour__time">18:00</p>
+                    <img class="hour__icon" src="/images/wx-cloud.png" alt="">
+                    <p class="hour__temp">6°</p>
+                    <p class="hour__precip"><strong>20%</strong> opadów</p>
+                </article>
+                <article class="hour">
+                    <p class="hour__time">21:00</p>
+                    <img class="hour__icon" src="/images/wx-rain.png" alt="">
+                    <p class="hour__temp">4°</p>
+                    <p class="hour__precip"><strong>40%</strong> opadów</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel panel--days">
+            <h3 class="panel__title">Przegląd dni</h3>
+            <ul class="days">
+                <li class="day">
+                    <span>Wtorek</span>
+                    <img class="day__icon" src="/images/wx-suncloud.png" alt="">
+                    <span>4° / 9°</span>
+                </li>
+                <li class="day">
+                    <span>Środa</span>
+                    <img class="day__icon" src="/images/wx-sun.svg" alt="">
+                    <span>3° / 8°</span>
+                </li>
+                <li class="day">
+                    <span>Czwartek</span>
+                    <img class="day__icon" src="/images/wx-cloud.png" alt="">
+                    <span>5° / 10°</span>
+                </li>
+                <li class="day">
+                    <span>Piątek</span>
+                    <img class="day__icon" src="/images/wx-rain.png" alt="">
+                    <span>4° / 7°</span>
+                </li>
+                <li class="day">
+                    <span>Sobota</span>
+                    <img class="day__icon" src="/images/wx-cloud.png" alt="">
+                    <span>2° / 6°</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+
+    <footer class="footer">
+        <p>Dane przykładowe · Czas lokalny</p>
+        <p>Prognoza nie zastępuje ostrzeżeń IMGW.</p>
+    </footer>
+</div>
+{% endblock %}

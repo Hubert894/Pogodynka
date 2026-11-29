@@ -1,0 +1,332 @@
+:root {
+    --bg-1: #15172E;
+    --bg-2: #242548;
+    --bg-3: #121B36;
+    --text: #FAF8FF;
+    --text-muted: #D3D5ED;
+    --glass: linear-gradient(135deg, rgba(198, 202, 255, 0.16) 0%, rgba(135, 155, 209, 0.073) 60%, rgba(172, 183, 255, 0.12) 100%);
+    --hero: linear-gradient(135deg, rgba(53, 53, 99, 0.91) 0%, rgba(107, 96, 151, 0.77) 42%, rgba(148, 132, 173, 0.7) 74%, rgba(68, 129, 153, 0.85) 100%);
+    --accent: linear-gradient(135deg, #B9B8FF 0%, #9DE3EA 100%);
+    --slot-active: linear-gradient(135deg, rgba(187, 183, 255, 0.24) 0%, rgba(153, 219, 232, 0.13) 100%);
+    --page-width: 1120px;
+    --radius: 28px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Inter, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(57% 57% at 70% 10%, rgba(113, 101, 216, 0.62) 0%, rgba(110, 92, 199, 0.29) 55%, rgba(116, 104, 211, 0) 100%),
+        radial-gradient(57% 57% at 15% 85%, rgba(38, 136, 166, 0.55) 0%, rgba(38, 136, 166, 0) 100%),
+        linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 42%, var(--bg-3) 100%);
+    background-attachment: fixed;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+.page {
+    width: min(100% - 2rem, var(--page-width));
+    margin: 0 auto;
+    padding: 24px 64px 32px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #fff;
+}
+
+.brand__mark {
+    width: 28px;
+    height: 28px;
+    display: block;
+    object-fit: contain;
+}
+
+.brand__name {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.admin-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.search {
+    position: relative;
+    margin-bottom: 22px;
+}
+
+.search__icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    pointer-events: none;
+}
+
+.search__input {
+    width: 100%;
+    height: 44px;
+    padding: 0 18px 0 48px;
+    border: 1px solid rgba(211, 213, 237, 0.35);
+    border-radius: 999px;
+    background: var(--glass);
+    outline: none;
+}
+
+.search__input::placeholder {
+    color: var(--text-muted);
+}
+
+.hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    min-height: 270px;
+    padding: 28px 36px;
+    border-radius: var(--radius);
+    background: var(--hero);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    overflow: hidden;
+    margin-bottom: 28px;
+}
+
+.hero__date {
+    margin: 0 0 8px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.hero__city {
+    margin: 0;
+    font-size: 48px;
+    font-weight: 600;
+}
+
+.hero__row {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    margin-top: 8px;
+}
+
+.hero__temp {
+    margin: 0;
+    font-size: 108px;
+    font-weight: 400;
+    line-height: 0.9;
+}
+
+.hero__meta {
+    padding-bottom: 18px;
+}
+
+.hero__cond,
+.hero__feels {
+    margin: 0;
+}
+
+.hero__cond {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.hero__feels {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.hero__minmax {
+    display: flex;
+    gap: 18px;
+    margin: 18px 0 0;
+    font-size: 15px;
+}
+
+.hero__art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero__illustration {
+    width: min(100%, 340px);
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.forecast-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.forecast-head__title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.toggle {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.toggle__btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.toggle__btn--active {
+    background: var(--accent);
+    color: #1a1d33;
+    font-weight: 600;
+}
+
+.forecast-grid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 20px;
+}
+
+.panel {
+    border-radius: var(--radius);
+    background: var(--glass);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 18px;
+    min-height: 273px;
+}
+
+.panel__title {
+    margin: 0 0 14px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.hours {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.hour {
+    text-align: center;
+    padding: 14px 6px;
+    border-radius: 22px;
+}
+
+.hour--active {
+    background: var(--slot-active);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.hour__time,
+.hour__temp,
+.hour__precip {
+    margin: 0;
+}
+
+.hour__time {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.hour__icon {
+    width: 40px;
+    height: 40px;
+    margin: 10px auto 0;
+    display: block;
+    object-fit: contain;
+}
+
+.hour__temp {
+    margin-top: 10px;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.hour__precip {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.hour__precip strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.days {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.day {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 40px;
+    font-size: 14px;
+    border-bottom: 1px solid rgba(127, 130, 159, 0.55);
+}
+
+.day:last-child {
+    border-bottom: 0;
+}
+
+.day__icon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 22px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.footer p {
+    margin: 0;
+}
