@@ -70,8 +70,7 @@ class LoadDemoDataCommand extends Command
                 ->setTemperature((float) $temp)
                 ->setFeelsLike((float) $temp - 2)
                 ->setDescription('Częściowe zachmurzenie')
-                ->setPrecipProb(10 + ($i * 5))
-                ->setSource('manual');
+                ->setPrecipProb(10 + ($i * 5));
 
             $this->em->persist($forecast);
         }

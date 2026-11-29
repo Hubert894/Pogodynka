@@ -38,9 +38,6 @@ class Forecast
     #[ORM\Column(nullable: true)]
     private ?int $precipProb = null;
 
-    #[ORM\Column(length: 255)]
-    private ?string $source = null;
-
     #[ORM\ManyToOne(inversedBy: 'forecasts')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Station $station = null;
@@ -142,18 +139,6 @@ class Forecast
     public function setPrecipProb(?int $precipProb): static
     {
         $this->precipProb = $precipProb;
-
-        return $this;
-    }
-
-    public function getSource(): ?string
-    {
-        return $this->source;
-    }
-
-    public function setSource(string $source): static
-    {
-        $this->source = $source;
 
         return $this;
     }
