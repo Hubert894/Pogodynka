@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin - Pogodynka{% endblock %}
+
+{% block body %}
+<div class="page">
+    <header class="header">
+        <a class="brand" href="{{ path('home') }}">
+            <img class="brand__mark" src="/images/logo-mark.png" alt="">
+            <span class="brand__name">Pogodynka</span>
+        </a>
+        <a class="admin-link" href="{{ path('home') }}">Wróć do strony</a>
+    </header>
+
+    <section class="hero" style="min-height:auto;padding:36px">
+        <div class="hero__content">
+            <h1 class="hero__city" style="font-size:36px">Panel administratora</h1>
+            <p class="hero__feels" style="margin-top:12px">Tu będzie CRUD miast. Na razie nic tu nie ma.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}

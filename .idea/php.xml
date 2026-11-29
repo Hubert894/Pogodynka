@@ -49,6 +49,29 @@
       <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/translation-contracts" />
       <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/twig-bridge" />
       <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/stimulus-bundle" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/doctrine-bridge" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/stopwatch" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/polyfill-php86" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/dbal" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/event-manager" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/orm" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/deprecations" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/lexer" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/sql-formatter" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/doctrine-bundle" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/collections" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/migrations" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/instantiator" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/doctrine-migrations-bundle" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/inflector" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/doctrine/persistence" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/maker-bundle" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/process" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/nikic/php-parser" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/asset-mapper" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/polyfill-php83" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/http-client" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/http-client-contracts" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration">
@@ -56,6 +79,11 @@
   </component>
   <component name="PhpStanOptionsConfiguration">
     <option name="transferred" value="true" />
+  </component>
+  <component name="PhpUnit">
+    <phpunit_settings>
+      <PhpUnitSettings custom_loader_path="$PROJECT_DIR$/Pogodynka/vendor/autoload.php" />
+    </phpunit_settings>
   </component>
   <component name="PsalmOptionsConfiguration">
     <option name="transferred" value="true" />
