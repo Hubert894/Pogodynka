@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Panel administratora · Pogodynka{% endblock %}
+
+{% block body %}
+<div class="page">
+    <header class="header">
+        <a class="brand" href="{{ path('home') }}">
+            <img class="brand__mark" src="/images/logo-mark.png" alt="">
+            <span class="brand__name">Pogodynka</span>
+        </a>
+        <a class="admin-link" href="{{ path('home') }}">← Wróć do strony</a>
+    </header>
+
+    <section class="hero" style="min-height: auto; padding: 36px;">
+        <div class="hero__content">
+            <p class="hero__date">PANEL ADMINISTRATORA</p>
+            <h1 class="hero__city" style="font-size: 36px;">CRUD miejscowości</h1>
+            <p class="hero__feels" style="margin-top: 12px;">
+                Tu będzie zarządzanie miastami. Na razie pusto.
+            </p>
+        </div>
+    </section>
+</div>
+{% endblock %}

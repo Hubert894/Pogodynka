@@ -101,6 +101,41 @@ input {
     color: var(--text-muted);
 }
 
+.search__suggest {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 8px;
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    border-radius: 18px;
+    background: rgba(28, 30, 56, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+
+.search__suggest[hidden] {
+    display: none;
+}
+
+.search__suggest-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.search__suggest-item:hover,
+.search__suggest-item:focus-visible {
+    background: rgba(185, 184, 255, 0.16);
+    outline: none;
+}
+
 .hero {
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
@@ -225,6 +260,14 @@ input {
     gap: 20px;
 }
 
+.forecast-grid[data-mode="days"] {
+    grid-template-columns: 1.55fr 1fr;
+}
+
+.forecast-grid [data-view][hidden] {
+    display: none;
+}
+
 .panel {
     border-radius: var(--radius);
     background: var(--glass);
@@ -246,9 +289,18 @@ input {
 }
 
 .hour {
+    display: block;
+    width: 100%;
     text-align: center;
     padding: 14px 6px;
     border-radius: 22px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+}
+
+.hour:hover {
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .hour--active {
@@ -316,6 +368,82 @@ input {
     width: 28px;
     height: 28px;
     object-fit: contain;
+}
+
+.daily {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.daily-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 8px;
+    border-radius: 22px;
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+}
+
+.daily-card:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.daily-card--active {
+    background: var(--slot-active);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+.daily-card__day {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.daily-card__icon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.daily-card__max {
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.daily-card__min {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.conditions {
+    list-style: none;
+    margin: 0;
+    padding: 8px 4px 0;
+}
+
+.conditions__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 52px;
+    font-size: 16px;
+    border-bottom: 1px solid rgba(127, 130, 159, 0.45);
+}
+
+.conditions__row:last-child {
+    border-bottom: 0;
+}
+
+.conditions__row span {
+    color: var(--text-muted);
+}
+
+.conditions__row strong {
+    font-weight: 600;
 }
 
 .footer {

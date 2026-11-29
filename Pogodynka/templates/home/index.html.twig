@@ -3,29 +3,30 @@
 {% block title %}Pogodynka{% endblock %}
 
 {% block body %}
-<div class="page">
+<div class="page" data-pogodynka>
     <header class="header">
         <a class="brand" href="{{ path('home') }}">
             <img class="brand__mark" src="/images/logo-mark.png" alt="">
             <span class="brand__name">Pogodynka</span>
         </a>
-        <a class="admin-link" href="#">Panel administratora <span aria-hidden="true">↗</span></a>
+        <a class="admin-link" href="{{ path('admin') }}">Panel administratora <span aria-hidden="true">↗</span></a>
     </header>
 
-    <form class="search" action="#" method="get" role="search">
+    <form class="search" action="{{ path('home') }}" method="get" role="search" data-search autocomplete="off">
         <span class="search__icon" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="11" cy="11" r="6.5" stroke="#D3D5ED" stroke-width="1.8"/>
                 <path d="M16.5 16.5L20 20" stroke="#D3D5ED" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
         </span>
-        <input class="search__input" type="search" name="q" placeholder="Szukaj miejscowości" autocomplete="off">
+        <input class="search__input" type="search" name="q" placeholder="Szukaj miejscowości" autocomplete="off" data-search-input>
+        <ul class="search__suggest" data-search-suggest hidden></ul>
     </form>
 
     <section class="hero">
         <div class="hero__content">
             <p class="hero__date">WTOREK / 24 LISTOPADA 2026</p>
-            <h1 class="hero__city">Szczecin</h1>
+            <h1 class="hero__city" data-city-name>Szczecin</h1>
             <div class="hero__row">
                 <p class="hero__temp">8°</p>
                 <div class="hero__meta">
@@ -42,50 +43,50 @@
 
     <div class="forecast-head">
         <h2 class="forecast-head__title">Prognoza pogody</h2>
-        <div class="toggle" role="group" aria-label="Tryb prognozy">
-            <button type="button" class="toggle__btn toggle__btn--active">Co 3 godziny</button>
-            <button type="button" class="toggle__btn">Dzienna</button>
+        <div class="toggle" role="group" aria-label="Tryb prognozy" data-forecast-toggle>
+            <button type="button" class="toggle__btn toggle__btn--active" data-mode="hours">Co 3 godziny</button>
+            <button type="button" class="toggle__btn" data-mode="days">Dzienna</button>
         </div>
     </div>
 
-    <div class="forecast-grid">
-        <section class="panel panel--hours">
+    <div class="forecast-grid" data-forecast-grid data-mode="hours">
+        <section class="panel panel--hours" data-view="hours">
             <h3 class="panel__title">Najbliższe godziny</h3>
-            <div class="hours">
-                <article class="hour">
-                    <p class="hour__time">09:00</p>
+            <div class="hours" data-hours>
+                <button type="button" class="hour">
+                    <span class="hour__time">09:00</span>
                     <img class="hour__icon" src="/images/wx-suncloud.png" alt="">
-                    <p class="hour__temp">6°</p>
-                    <p class="hour__precip"><strong>10%</strong> opadów</p>
-                </article>
-                <article class="hour hour--active">
-                    <p class="hour__time">12:00</p>
+                    <span class="hour__temp">6°</span>
+                    <span class="hour__precip"><strong>10%</strong> opadów</span>
+                </button>
+                <button type="button" class="hour hour--active">
+                    <span class="hour__time">12:00</span>
                     <img class="hour__icon" src="/images/wx-suncloud.png" alt="">
-                    <p class="hour__temp">8°</p>
-                    <p class="hour__precip"><strong>10%</strong> opadów</p>
-                </article>
-                <article class="hour">
-                    <p class="hour__time">15:00</p>
+                    <span class="hour__temp">8°</span>
+                    <span class="hour__precip"><strong>10%</strong> opadów</span>
+                </button>
+                <button type="button" class="hour">
+                    <span class="hour__time">15:00</span>
                     <img class="hour__icon" src="/images/wx-sun.svg" alt="">
-                    <p class="hour__temp">9°</p>
-                    <p class="hour__precip"><strong>15%</strong> opadów</p>
-                </article>
-                <article class="hour">
-                    <p class="hour__time">18:00</p>
+                    <span class="hour__temp">9°</span>
+                    <span class="hour__precip"><strong>15%</strong> opadów</span>
+                </button>
+                <button type="button" class="hour">
+                    <span class="hour__time">18:00</span>
                     <img class="hour__icon" src="/images/wx-cloud.png" alt="">
-                    <p class="hour__temp">6°</p>
-                    <p class="hour__precip"><strong>20%</strong> opadów</p>
-                </article>
-                <article class="hour">
-                    <p class="hour__time">21:00</p>
+                    <span class="hour__temp">6°</span>
+                    <span class="hour__precip"><strong>20%</strong> opadów</span>
+                </button>
+                <button type="button" class="hour">
+                    <span class="hour__time">21:00</span>
                     <img class="hour__icon" src="/images/wx-rain.png" alt="">
-                    <p class="hour__temp">4°</p>
-                    <p class="hour__precip"><strong>40%</strong> opadów</p>
-                </article>
+                    <span class="hour__temp">4°</span>
+                    <span class="hour__precip"><strong>40%</strong> opadów</span>
+                </button>
             </div>
         </section>
 
-        <section class="panel panel--days">
+        <section class="panel panel--days-list" data-view="hours">
             <h3 class="panel__title">Przegląd dni</h3>
             <ul class="days">
                 <li class="day">
@@ -112,6 +113,60 @@
                     <span>Sobota</span>
                     <img class="day__icon" src="/images/wx-cloud.png" alt="">
                     <span>2° / 6°</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="panel panel--daily" data-view="days" hidden>
+            <h3 class="panel__title">Kolejne dni</h3>
+            <div class="daily" data-daily>
+                <button type="button" class="daily-card daily-card--active">
+                    <span class="daily-card__day">Wtorek</span>
+                    <img class="daily-card__icon" src="/images/wx-suncloud.png" alt="">
+                    <span class="daily-card__max">9°</span>
+                    <span class="daily-card__min">4°</span>
+                </button>
+                <button type="button" class="daily-card">
+                    <span class="daily-card__day">Środa</span>
+                    <img class="daily-card__icon" src="/images/wx-sun.svg" alt="">
+                    <span class="daily-card__max">8°</span>
+                    <span class="daily-card__min">3°</span>
+                </button>
+                <button type="button" class="daily-card">
+                    <span class="daily-card__day">Czwartek</span>
+                    <img class="daily-card__icon" src="/images/wx-cloud.png" alt="">
+                    <span class="daily-card__max">10°</span>
+                    <span class="daily-card__min">5°</span>
+                </button>
+                <button type="button" class="daily-card">
+                    <span class="daily-card__day">Piątek</span>
+                    <img class="daily-card__icon" src="/images/wx-rain.png" alt="">
+                    <span class="daily-card__max">7°</span>
+                    <span class="daily-card__min">4°</span>
+                </button>
+                <button type="button" class="daily-card">
+                    <span class="daily-card__day">Sobota</span>
+                    <img class="daily-card__icon" src="/images/wx-cloud.png" alt="">
+                    <span class="daily-card__max">6°</span>
+                    <span class="daily-card__min">2°</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="panel panel--conditions" data-view="days" hidden>
+            <h3 class="panel__title">Warunki o 12:00</h3>
+            <ul class="conditions">
+                <li class="conditions__row">
+                    <span>Wilgotność</span>
+                    <strong>76%</strong>
+                </li>
+                <li class="conditions__row">
+                    <span>Ciśnienie</span>
+                    <strong>1018 hPa</strong>
+                </li>
+                <li class="conditions__row">
+                    <span>Szansa opadów</span>
+                    <strong>10%</strong>
                 </li>
             </ul>
         </section>
