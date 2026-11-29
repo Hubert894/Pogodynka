@@ -55,8 +55,12 @@
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/doctrine/persistence" />
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/doctrine/sql-formatter" />
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/nikic/php-parser" />
+      <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/asset-mapper" />
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/doctrine-bridge" />
+      <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/http-client" />
+      <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/http-client-contracts" />
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/maker-bundle" />
+      <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/polyfill-php83" />
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/polyfill-php86" />
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/process" />
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/stopwatch" />

@@ -23,7 +23,7 @@ class LoadDemoDataCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         if ($this->em->getRepository(Location::class)->count([]) > 0) {
-            $output->writeln('Demo data already loaded.');
+            $output->writeln('Dane demo już są w bazie.');
 
             return Command::SUCCESS;
         }
@@ -54,7 +54,7 @@ class LoadDemoDataCommand extends Command
         $this->em->persist($admin);
 
         $this->em->flush();
-        $output->writeln('OK: 3 cities + admin@pogodynka.local / admin123');
+        $output->writeln('OK - 3 miasta, admin@pogodynka.local / admin123');
 
         return Command::SUCCESS;
     }

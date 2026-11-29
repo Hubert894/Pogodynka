@@ -68,6 +68,10 @@
       <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/maker-bundle" />
       <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/process" />
       <path value="$PROJECT_DIR$/Pogodynka/vendor/nikic/php-parser" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/asset-mapper" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/polyfill-php83" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/http-client" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/http-client-contracts" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration">
