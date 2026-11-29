@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="sun" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFBCF"/>
+      <stop offset="0.37" stop-color="#FFDAAE"/>
+      <stop offset="0.78" stop-color="#FFAE92"/>
+      <stop offset="1" stop-color="#E998A3"/>
+    </linearGradient>
+  </defs>
+  <circle cx="24" cy="24" r="16" fill="url(#sun)"/>
+</svg>
