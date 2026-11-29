@@ -1,7 +1,6 @@
 # Pogodynka
 
 Aplikacja pogodowa   
-Kod siedzi w `Pogodynka`
 
 ## Start
 
