@@ -28,9 +28,9 @@ class LoadDemoDataCommand extends Command
             return Command::SUCCESS;
         }
 
-        $szczecin = (new Location())->setName('Szczecin')->setCountry('PL');
-        $warszawa = (new Location())->setName('Warszawa')->setCountry('PL');
-        $krakow = (new Location())->setName('Kraków')->setCountry('PL');
+        $szczecin = (new Location())->setName('Szczecin')->setCountry('PL')->setCoordinates(53.43, 14.55);
+        $warszawa = (new Location())->setName('Warszawa')->setCountry('PL')->setCoordinates(52.23, 21.01);
+        $krakow = (new Location())->setName('Kraków')->setCountry('PL')->setCoordinates(50.06, 19.94);
 
         $stSzc = (new Station())->setName('Szczecin centrum')->setCode('SZC-01')->setLocation($szczecin);
         $stWaw = (new Station())->setName('Warszawa centrum')->setCode('WAW-01')->setLocation($warszawa);

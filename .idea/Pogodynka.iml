@@ -64,6 +64,9 @@
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/polyfill-php86" />
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/process" />
       <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/stopwatch" />
+      <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/password-hasher" />
+      <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/security-core" />
+      <excludeFolder url="file://$MODULE_DIR$/Pogodynka/vendor/symfony/security-csrf" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

@@ -72,6 +72,9 @@
       <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/polyfill-php83" />
       <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/http-client" />
       <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/http-client-contracts" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/security-core" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/security-csrf" />
+      <path value="$PROJECT_DIR$/Pogodynka/vendor/symfony/password-hasher" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration">

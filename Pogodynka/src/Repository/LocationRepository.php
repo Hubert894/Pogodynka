@@ -11,6 +11,16 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class LocationRepository extends ServiceEntityRepository
 {
+    public function deleteIfUnused(int $id): bool
+    {
+        $query = $this->getEntityManager()->createQuery(
+            'DELETE FROM App\Entity\Location l WHERE l.id = :id
+             AND NOT EXISTS (SELECT s.id FROM App\Entity\Station s WHERE s.location = l.id)'
+        );
+
+        return $query->setParameter('id', $id)->execute() > 0;
+    }
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Location::class);

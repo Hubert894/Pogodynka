@@ -1,22 +1,127 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Admin - Pogodynka{% endblock %}
+{% set sections = {
+    miejscowosci: 'Miejscowości',
+    stacje: 'Stacje',
+    prognozy: 'Prognozy',
+    import: 'Import i synchronizacja'
+} %}
+{% set selected = selected|default('miejscowosci') %}
+{% set formOpen = location is defined %}
+{% set editing = formOpen and location.id is not null %}
+{% set heading = formOpen ? (editing ? 'Edycja miejscowości' : 'Dodaj miejscowość') : sections[selected] %}
+
+{% block title %}{{ heading }} · Panel administratora · Pogodynka{% endblock %}
+{% block stylesheets %}<link rel="stylesheet" href="/css/admin.css">{% endblock %}
 
 {% block body %}
-<div class="page">
-    <header class="header">
+<div class="admin-layout">
+    <aside class="admin-sidebar">
         <a class="brand" href="{{ path('home') }}">
             <img class="brand__mark" src="/images/logo-mark.png" alt="">
             <span class="brand__name">Pogodynka</span>
         </a>
-        <a class="admin-link" href="{{ path('home') }}">Wróć do strony</a>
-    </header>
-
-    <section class="hero" style="min-height:auto;padding:36px">
-        <div class="hero__content">
-            <h1 class="hero__city" style="font-size:36px">Panel administratora</h1>
-            <p class="hero__feels" style="margin-top:12px">Tu będzie CRUD miast. Na razie nic tu nie ma.</p>
-        </div>
-    </section>
+        <nav class="admin-nav" aria-label="Administracja">
+            <p>Administracja</p>
+            {% for key, label in sections %}
+                <a href="{{ path('admin', key == 'miejscowosci' ? {} : {sekcja: key}) }}"
+                   {% if key == selected %}aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+        <footer class="admin-footer">
+            <a href="{{ path('home') }}">Strona publiczna <span aria-hidden="true">↗</span></a>
+            <button type="button" disabled>Wyloguj się</button>
+        </footer>
+    </aside>
+    <main class="admin-main">
+        <div class="admin-crumb">Panel administratora <span>/</span> {{ sections[selected] }}</div>
+        <h1>{{ heading }}</h1>
+        {% for message in app.flashes('error') %}
+            <p role="alert">{{ message }}</p>
+        {% endfor %}
+        {% if formOpen %}
+            <p class="admin-description">Zaktualizuj dane i zapisz zmiany.</p>
+            <form class="location-form" aria-label="{{ heading }}" method="post"
+                  action="{{ editing ? path('admin_location_update', {id: location.id}) : path('admin_location_create') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('save-location-' ~ (location.id ?? 'new')) }}">
+                <div class="location-fields">
+                    {% for field, label in {
+                        name: 'Nazwa', country: 'Kod kraju', latitude: 'Szerokość geograficzna', longitude: 'Długość geograficzna'
+                    } %}
+                        {% set numeric = field in ['latitude', 'longitude'] %}
+                        <div class="location-field">
+                            <label for="location-{{ field }}">{{ label }}</label>
+                            <input id="location-{{ field }}" name="{{ field }}" type="{{ numeric ? 'number' : 'text' }}"
+                                   value="{{ values.(field) ?? '' }}"
+                                   placeholder="{{ field == 'country' ? 'np. PL lub DE' : 'Wprowadź wartość' }}" required
+                                   {% if field == 'name' %}maxlength="120"{% endif %}
+                                   {% if numeric %}min="-{{ field == 'latitude' ? 90 : 180 }}" max="{{ field == 'latitude' ? 90 : 180 }}" step="any"{% endif %}
+                                   {% if errors[field] is defined %}aria-invalid="true" aria-describedby="error-{{ field }}"{% endif %}
+                                   {% if field == errors|keys|first %}autofocus{% endif %}>
+                            {% if errors[field] is defined %}
+                                <p class="location-field-error" id="error-{{ field }}">{{ errors[field] }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="location-buttons">
+                    <button class="admin-add" type="submit">{{ editing ? 'Zapisz zmiany' : 'Dodaj' }}</button>
+                    <a class="location-cancel" href="{{ path('admin') }}">Anuluj</a>
+                </div>
+            </form>
+        {% elseif selected == 'miejscowosci' %}
+            <p class="admin-description">Katalog miejscowości dostępnych w wyszukiwarce.</p>
+            <section aria-label="Katalog miejscowości" data-controller="admin-locations">
+                <div class="admin-tools">
+                    <input type="search" aria-label="Szukaj w tabeli" placeholder="Szukaj w tabeli..."
+                           data-admin-locations-target="search" data-action="input->admin-locations#filter">
+                    <a class="admin-add" href="{{ path('admin', {widok: 'dodaj'}) }}">+ Dodaj miejscowość</a>
+                </div>
+                <div class="admin-card">
+                    <table aria-label="Miejscowości">
+                        <thead><tr>
+                            {% for label in ['Miejscowość', 'Kraj', 'Współrzędne', 'Akcje'] %}
+                                <th scope="col">{{ label }}</th>
+                            {% endfor %}
+                        </tr></thead>
+                        <tbody>
+                            {% for location in cities %}
+                                <tr data-admin-locations-target="row">
+                                    <th scope="row">{{ location.name }}</th>
+                                    <td>{{ location.country == 'PL' ? 'Polska' : location.country }}</td>
+                                    <td>
+                                        {% if location.latitude is not null and location.longitude is not null %}
+                                            {{ location.latitude|abs|replace({'.': ','}) }}° {{ location.latitude < 0 ? 'S' : 'N' }} ·
+                                            {{ location.longitude|abs|replace({'.': ','}) }}° {{ location.longitude < 0 ? 'W' : 'E' }}
+                                        {% else %}—{% endif %}
+                                    </td>
+                                    <td><div class="admin-actions">
+                                        <a href="{{ path('admin', {widok: 'edytuj', miasto: location.id}) }}" aria-label="Edytuj {{ location.name }}">Edytuj</a>
+                                        <button type="button" aria-label="Usuń {{ location.name }}" aria-haspopup="dialog"
+                                                data-action="admin-locations#askToDelete"
+                                                data-url="{{ path('admin_location_delete', {id: location.id}) }}"
+                                                data-token="{{ csrf_token('delete-location-' ~ location.id) }}">Usuń</button>
+                                    </div></td>
+                                </tr>
+                            {% endfor %}
+                            <tr {% if cities %}hidden{% endif %} data-admin-locations-target="empty"><td colspan="4">Brak pasujących miejscowości.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <dialog class="location-dialog" data-admin-locations-target="dialog"
+                        aria-labelledby="delete-location-title" aria-describedby="delete-location-question">
+                    <h2 id="delete-location-title">Usuwanie miejscowości</h2>
+                    <p id="delete-location-question">Czy chcesz usunąć miejscowość <strong data-admin-locations-target="cityName"></strong>?</p>
+                    <form method="post" class="location-dialog-actions" data-admin-locations-target="deleteForm">
+                        <input type="hidden" name="_token" data-admin-locations-target="token">
+                        <button type="button" class="location-cancel" data-action="admin-locations#cancel" autofocus>Anuluj</button>
+                        <button type="submit" class="location-delete">Usuń</button>
+                    </form>
+                </dialog>
+            </section>
+        {% else %}
+            <p class="admin-description">TODO</p>
+        {% endif %}
+    </main>
 </div>
 {% endblock %}

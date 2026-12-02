@@ -21,6 +21,12 @@ class Location
     #[ORM\Column(length: 2)]
     private ?string $country = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?float $latitude = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $longitude = null;
+
     /**
      * @var Collection<int, Station>
      */
@@ -30,6 +36,24 @@ class Location
     public function __construct()
     {
         $this->stations = new ArrayCollection();
+    }
+
+    public function getLatitude(): ?float
+    {
+        return $this->latitude;
+    }
+
+    public function getLongitude(): ?float
+    {
+        return $this->longitude;
+    }
+
+    public function setCoordinates(float $latitude, float $longitude): static
+    {
+        $this->latitude = $latitude;
+        $this->longitude = $longitude;
+
+        return $this;
     }
 
     public function getId(): ?int
