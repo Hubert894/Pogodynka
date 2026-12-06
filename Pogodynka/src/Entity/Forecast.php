@@ -29,6 +29,9 @@ class Forecast
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $weatherCode = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $source = null;
+
     #[ORM\Column(nullable: true)]
     private ?int $humidity = null;
 
@@ -103,6 +106,18 @@ class Forecast
     public function setWeatherCode(?string $weatherCode): static
     {
         $this->weatherCode = $weatherCode;
+
+        return $this;
+    }
+
+    public function getSource(): ?string
+    {
+        return $this->source;
+    }
+
+    public function setSource(?string $source): static
+    {
+        $this->source = $source;
 
         return $this;
     }

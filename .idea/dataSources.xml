@@ -8,5 +8,12 @@
       <jdbc-url>jdbc:sqlite:C:\Users\kh55830\Desktop\Pogodynka\Pogodynka\var\data_dev.db</jdbc-url>
       <working-dir>$ProjectFileDir$</working-dir>
     </data-source>
+    <data-source source="LOCAL" name="data_dev.db [2]" uuid="ae0dc4d2-302d-401e-bf47-62bfec4b9a55">
+      <driver-ref>sqlite.xerial</driver-ref>
+      <synchronize>true</synchronize>
+      <jdbc-driver>org.sqlite.JDBC</jdbc-driver>
+      <jdbc-url>jdbc:sqlite:C:\Users\kh55830\Desktop\Pogodynka\Pogodynka\var\data_dev.db</jdbc-url>
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
   </component>
 </project>

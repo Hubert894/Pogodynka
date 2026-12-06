@@ -2,8 +2,12 @@
 
 namespace App\Controller;
 
+use App\Entity\Forecast;
 use App\Entity\Location;
+use App\Entity\Station;
+use App\Repository\ForecastRepository;
 use App\Repository\LocationRepository;
+use App\Repository\StationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,10 +17,33 @@ use Symfony\Component\Routing\Attribute\Route;
 final class AdminController extends AbstractController
 {
     #[Route('/admin', name: 'admin', methods: ['GET'])]
-    public function index(Request $request, LocationRepository $locations): Response
+    public function index(
+        Request $request,
+        LocationRepository $locations,
+        ForecastRepository $forecasts,
+        StationRepository $stations,
+    ): Response
     {
         $section = $request->query->get('sekcja', 'miejscowosci');
-        if (in_array($section, ['stacje', 'prognozy', 'import'], true)) {
+        if ($section === 'prognozy') {
+            $view = $request->query->get('widok');
+            if ($view === 'dodaj') {
+                return $this->forecastForm(new Forecast(), $stations->findBy([], ['name' => 'ASC']));
+            }
+            if ($view === 'edytuj') {
+                $id = $request->query->getInt('prognoza');
+                return $this->forecastForm(
+                    $forecasts->find($id) ?? throw $this->createNotFoundException(),
+                    $stations->findBy([], ['name' => 'ASC']),
+                );
+            }
+
+            return $this->render('admin/index.html.twig', [
+                'selected' => $section,
+                'forecasts' => $forecasts->findForAdmin(),
+            ]);
+        }
+        if (in_array($section, ['stacje', 'import'], true)) {
             return $this->render('admin/index.html.twig', ['selected' => $section]);
         }
 
@@ -70,6 +97,128 @@ final class AdminController extends AbstractController
         return $this->redirectToRoute('admin', [], Response::HTTP_SEE_OTHER);
     }
 
+    #[Route('/admin/prognozy', name: 'admin_forecast_create', methods: ['POST'])]
+    #[Route('/admin/prognozy/{id}', name: 'admin_forecast_update', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function saveForecast(
+        Request $request,
+        ForecastRepository $forecasts,
+        StationRepository $stations,
+        EntityManagerInterface $em,
+    ): Response {
+        $routeId = $request->attributes->get('id');
+        $id = $routeId === null ? null : (int) $routeId;
+        $forecast = $id === null ? new Forecast() : ($forecasts->find($id) ?? throw $this->createNotFoundException());
+        $this->checkToken($request, 'save-forecast-'.($id ?? 'new'));
+
+        $stationId = $request->request->getInt('station');
+        $station = $stations->find($stationId);
+        $slotValue = trim($request->request->getString('observedAt'));
+        $temperatureValue = str_replace(',', '.', trim($request->request->getString('temperature')));
+        $feelsLikeValue = str_replace(',', '.', trim($request->request->getString('feelsLike')));
+        $descriptionValue = trim($request->request->getString('description'));
+        $weatherCodeValue = trim($request->request->getString('weatherCode'));
+        $humidityValue = trim($request->request->getString('humidity'));
+        $pressureValue = trim($request->request->getString('pressure'));
+        $precipProbValue = trim($request->request->getString('precipProb'));
+        $sourceValue = trim($request->request->getString('source'));
+        $values = [
+            'station' => $stationId,
+            'observedAt' => $slotValue,
+            'temperature' => $temperatureValue,
+            'feelsLike' => $feelsLikeValue,
+            'description' => $descriptionValue,
+            'weatherCode' => $weatherCodeValue,
+            'humidity' => $humidityValue,
+            'pressure' => $pressureValue,
+            'precipProb' => $precipProbValue,
+            'source' => $sourceValue,
+        ];
+        $errors = [];
+
+        if (!$station instanceof Station) {
+            $errors['station'] = 'Wybierz stację.';
+        }
+
+        $slot = \DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $slotValue);
+        $slotErrors = \DateTimeImmutable::getLastErrors();
+        if (
+            $slot === false
+            || ($slotErrors !== false && ($slotErrors['warning_count'] > 0 || $slotErrors['error_count'] > 0))
+            || $slot->format('Y-m-d\TH:i') !== $slotValue
+            || (int) $slot->format('i') !== 0
+            || (int) $slot->format('G') % 3 !== 0
+        ) {
+            $errors['observedAt'] = 'Wybierz pełną godzinę będącą początkiem slotu co 3 godziny (00:00, 03:00, 06:00 itd.).';
+        }
+
+        if ($temperatureValue === '' || !is_numeric($temperatureValue) || !is_finite((float) $temperatureValue)) {
+            $errors['temperature'] = 'Podaj prawidłową temperaturę.';
+        }
+
+        if ($feelsLikeValue !== '' && (!is_numeric($feelsLikeValue) || !is_finite((float) $feelsLikeValue))) {
+            $errors['feelsLike'] = 'Podaj prawidłową temperaturę odczuwalną.';
+        }
+
+        foreach (['description' => $descriptionValue, 'weatherCode' => $weatherCodeValue, 'source' => $sourceValue] as $field => $value) {
+            if (mb_strlen($value) > 255) {
+                $errors[$field] = 'Wartość nie może przekraczać 255 znaków.';
+            }
+        }
+
+        foreach (['humidity' => $humidityValue, 'precipProb' => $precipProbValue] as $field => $value) {
+            if ($value !== '' && (!ctype_digit($value) || (int) $value > 100)) {
+                $errors[$field] = 'Wartość musi być liczbą całkowitą z zakresu 0–100.';
+            }
+        }
+
+        if ($pressureValue !== '' && (!ctype_digit($pressureValue) || (int) $pressureValue < 1 || (int) $pressureValue > 2000)) {
+            $errors['pressure'] = 'Ciśnienie musi być liczbą całkowitą z zakresu 1–2000 hPa.';
+        }
+
+        if ($station instanceof Station && $slot instanceof \DateTimeImmutable) {
+            $existing = $forecasts->findOneBy(['station' => $station, 'observedAt' => $slot]);
+            if ($existing !== null && $existing->getId() !== $forecast->getId()) {
+                $errors['observedAt'] = 'Prognoza dla tej stacji i slotu już istnieje.';
+            }
+        }
+
+        if ($errors) {
+            return $this->forecastForm(
+                $forecast,
+                $stations->findBy([], ['name' => 'ASC']),
+                $values,
+                $errors,
+            );
+        }
+
+        $temperature = (float) $temperatureValue;
+        $forecast->setStation($station)
+            ->setObservedAt($slot)
+            ->setTemperature($temperature)
+            ->setFeelsLike($feelsLikeValue === '' ? $temperature : (float) $feelsLikeValue)
+            ->setDescription($descriptionValue === '' ? null : $descriptionValue)
+            ->setWeatherCode($weatherCodeValue === '' ? null : $weatherCodeValue)
+            ->setHumidity($humidityValue === '' ? null : (int) $humidityValue)
+            ->setPressure($pressureValue === '' ? null : (int) $pressureValue)
+            ->setPrecipProb($precipProbValue === '' ? null : (int) $precipProbValue)
+            ->setSource($sourceValue === '' ? null : $sourceValue);
+        $em->persist($forecast);
+        $em->flush();
+
+        return $this->redirectToRoute('admin', ['sekcja' => 'prognozy'], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/prognozy/{id}/usun', name: 'admin_forecast_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function deleteForecast(int $id, Request $request, ForecastRepository $forecasts, EntityManagerInterface $em): Response
+    {
+        $this->checkToken($request, 'delete-forecast-'.$id);
+        $forecast = $forecasts->find($id) ?? throw $this->createNotFoundException();
+        $em->remove($forecast);
+        $em->flush();
+
+        return $this->redirectToRoute('admin', ['sekcja' => 'prognozy'], Response::HTTP_SEE_OTHER);
+    }
+
     #[Route('/admin/miejscowosci/{id}/usun', name: 'admin_location_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(int $id, Request $request, LocationRepository $locations): Response
     {
@@ -86,6 +235,31 @@ final class AdminController extends AbstractController
         return $this->render('admin/index.html.twig', [
             'location' => $location,
             'values' => $values ?? $location,
+            'errors' => $errors,
+        ], new Response(status: $errors ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    /**
+     * @param Station[] $stations
+     */
+    private function forecastForm(Forecast $forecast, array $stations, ?array $values = null, array $errors = []): Response
+    {
+        return $this->render('admin/index.html.twig', [
+            'selected' => 'prognozy',
+            'forecast' => $forecast,
+            'stations' => $stations,
+            'values' => $values ?? [
+                'station' => $forecast->getStation()?->getId(),
+                'observedAt' => $forecast->getObservedAt()?->format('Y-m-d\TH:i'),
+                'temperature' => $forecast->getTemperature(),
+                'feelsLike' => $forecast->getFeelsLike(),
+                'description' => $forecast->getDescription(),
+                'weatherCode' => $forecast->getWeatherCode(),
+                'humidity' => $forecast->getHumidity(),
+                'pressure' => $forecast->getPressure(),
+                'precipProb' => $forecast->getPrecipProb(),
+                'source' => $forecast->getSource(),
+            ],
             'errors' => $errors,
         ], new Response(status: $errors ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
