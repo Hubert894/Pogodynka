@@ -36,7 +36,10 @@
         </nav>
         <footer class="admin-footer">
             <a href="{{ path('home') }}">Strona publiczna <span aria-hidden="true">↗</span></a>
-            <button type="button" disabled>Wyloguj się</button>
+            <form method="post" action="{{ path('_logout_main') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                <button type="submit">Wyloguj się</button>
+            </form>
         </footer>
     </aside>
     <main class="admin-main">
