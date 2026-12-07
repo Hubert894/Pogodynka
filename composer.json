@@ -1,5 +1,0 @@
-{
-    "require": {
-        "symfony/security-csrf": "^8.2"
-    }
-}
