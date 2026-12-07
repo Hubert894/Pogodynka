@@ -48,13 +48,13 @@ class LoadDemoDataCommand extends Command
         $this->addForecasts($stKrk, [4, 6, 7, 4, 2]);
 
         $admin = (new User())
-            ->setEmail('admin@pogodynka.local')
+            ->setEmail('admin@pogodynka.pl')
             ->setRoles(['ROLE_ADMIN'])
             ->setPassword('admin123');
         $this->em->persist($admin);
 
         $this->em->flush();
-        $output->writeln('OK - 3 miasta, admin@pogodynka.local / admin123');
+        $output->writeln('OK - 3 miasta, admin@pogodynka.pl / admin123');
 
         return Command::SUCCESS;
     }

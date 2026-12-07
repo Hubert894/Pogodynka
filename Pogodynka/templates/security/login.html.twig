@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Zaloguj się · Pogodynka{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/css/login.css">
+{% endblock %}
+
+{% block body %}
+<div class="login-page">
+    <header class="login-header">
+        <a class="brand" href="{{ path('home') }}">
+            <img class="brand__mark" src="/images/logo-mark.png" alt="">
+            <span class="brand__name">Pogodynka</span>
+        </a>
+    </header>
+
+    <div class="login-grid">
+        <section class="login-card" aria-hidden="true">
+            <div class="login-card__text">
+                <h2>Panel pogodowy</h2>
+                <p>Zarządzanie danymi prognoz</p>
+            </div>
+            <img class="login-card__art" src="/images/hero-weather.png" alt="">
+        </section>
+
+        <section class="login-form-wrap">
+            <h1>Zaloguj się</h1>
+
+            {% if error %}
+                <p class="login-error" role="alert">Nieprawidłowy e-mail lub hasło.</p>
+            {% endif %}
+
+            <form class="login-form" method="post" action="{{ path('app_login') }}">
+                <label for="email">Adres e-mail</label>
+                <input id="email" type="email" name="email" value="{{ last_username }}" placeholder="admin@pogodynka.pl" required autofocus autocomplete="username">
+
+                <label for="password">Hasło</label>
+                <input id="password" type="password" name="password" required autocomplete="current-password">
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+                <button class="login-submit" type="submit">Zaloguj się</button>
+            </form>
+
+            <a class="login-back" href="{{ path('home') }}">← Wróć do prognozy</a>
+        </section>
+    </div>
+</div>
+{% endblock %}
