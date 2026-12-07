@@ -79,77 +79,91 @@
                 </div>
             </form>
         {% elseif forecastFormOpen %}
-            <form method="post" action="{{ forecastEditing ? path('admin_forecast_update', {id: forecast.id}) : path('admin_forecast_create') }}">
+            <form class="location-form" aria-label="{{ heading }}" method="post" action="{{ forecastEditing ? path('admin_forecast_update', {id: forecast.id}) : path('admin_forecast_create') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('save-forecast-' ~ (forecast.id ?? 'new')) }}">
-                <p>
-                    <label for="forecast-station">Stacja</label>
-                    <select id="forecast-station" name="station" required>
-                        <option value="">Wybierz stację</option>
-                        {% for station in stations %}
-                            <option value="{{ station.id }}" {% if values.station|default('') == station.id %}selected{% endif %}>
-                                {{ station.name }}
-                            </option>
-                        {% endfor %}
-                    </select>
-                    {% if errors.station is defined %}<span role="alert">{{ errors.station }}</span>{% endif %}
-                </p>
-                <p>
-                    <label for="forecast-slot">Slot 3h</label>
-                    <input id="forecast-slot" name="observedAt" type="datetime-local" step="10800"
-                           value="{{ values.observedAt|default('') }}" required>
-                    {% if errors.observedAt is defined %}<span role="alert">{{ errors.observedAt }}</span>{% endif %}
-                </p>
-                <p>
-                    <label for="forecast-temperature">Temperatura (°C)</label>
-                    <input id="forecast-temperature" name="temperature" type="number" step="any"
-                           value="{{ values.temperature|default('') }}" required>
-                    {% if errors.temperature is defined %}<span role="alert">{{ errors.temperature }}</span>{% endif %}
-                </p>
-                <p>
-                    <label for="forecast-feels-like">Odczuwalna (°C)</label>
-                    <input id="forecast-feels-like" name="feelsLike" type="number" step="any"
-                           value="{{ values.feelsLike|default('') }}">
-                    {% if errors.feelsLike is defined %}<span role="alert">{{ errors.feelsLike }}</span>{% endif %}
-                </p>
-                <p>
-                    <label for="forecast-description">Opis pogody</label>
-                    <input id="forecast-description" name="description" type="text" maxlength="255"
-                           value="{{ values.description|default('') }}">
-                    {% if errors.description is defined %}<span role="alert">{{ errors.description }}</span>{% endif %}
-                </p>
-                <p>
-                    <label for="forecast-weather-code">Kod pogody</label>
-                    <input id="forecast-weather-code" name="weatherCode" type="text" maxlength="255"
-                           value="{{ values.weatherCode|default('') }}">
-                    {% if errors.weatherCode is defined %}<span role="alert">{{ errors.weatherCode }}</span>{% endif %}
-                </p>
-                <p>
-                    <label for="forecast-humidity">Wilgotność (%)</label>
-                    <input id="forecast-humidity" name="humidity" type="number" min="0" max="100" step="1"
-                           value="{{ values.humidity|default('') }}">
-                    {% if errors.humidity is defined %}<span role="alert">{{ errors.humidity }}</span>{% endif %}
-                </p>
-                <p>
-                    <label for="forecast-pressure">Ciśnienie (hPa)</label>
-                    <input id="forecast-pressure" name="pressure" type="number" min="1" max="2000" step="1"
-                           value="{{ values.pressure|default('') }}">
-                    {% if errors.pressure is defined %}<span role="alert">{{ errors.pressure }}</span>{% endif %}
-                </p>
-                <p>
-                    <label for="forecast-precip-prob">Szansa opadów (%)</label>
-                    <input id="forecast-precip-prob" name="precipProb" type="number" min="0" max="100" step="1"
-                           value="{{ values.precipProb|default('') }}">
-                    {% if errors.precipProb is defined %}<span role="alert">{{ errors.precipProb }}</span>{% endif %}
-                </p>
-                <p>
-                    <label for="forecast-source">Źródło</label>
-                    <input id="forecast-source" name="source" type="text" maxlength="255"
-                           value="{{ values.source|default('') }}">
-                    {% if errors.source is defined %}<span role="alert">{{ errors.source }}</span>{% endif %}
-                </p>
+                <div class="location-fields">
+                    <div class="location-field">
+                        <label for="forecast-station">Stacja</label>
+                        <select id="forecast-station" name="station" required
+                               {% if errors.station is defined %}aria-invalid="true" aria-describedby="forecast-station-error"{% endif %}>
+                            <option value="">Wybierz stację</option>
+                            {% for station in stations %}
+                                <option value="{{ station.id }}" {% if values.station|default('') == station.id %}selected{% endif %}>
+                                    {{ station.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.station is defined %}<span class="location-field-error" id="forecast-station-error" role="alert">{{ errors.station }}</span>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="forecast-slot">Slot 3h</label>
+                        <input id="forecast-slot" name="observedAt" type="datetime-local" step="10800"
+                               value="{{ values.observedAt|default('') }}" required
+                               {% if errors.observedAt is defined %}aria-invalid="true" aria-describedby="forecast-slot-error"{% endif %}>
+                        {% if errors.observedAt is defined %}<span class="location-field-error" id="forecast-slot-error" role="alert">{{ errors.observedAt }}</span>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="forecast-temperature">Temperatura (°C)</label>
+                        <input id="forecast-temperature" name="temperature" type="number" step="any"
+                               value="{{ values.temperature|default('') }}" required
+                               {% if errors.temperature is defined %}aria-invalid="true" aria-describedby="forecast-temperature-error"{% endif %}>
+                        {% if errors.temperature is defined %}<span class="location-field-error" id="forecast-temperature-error" role="alert">{{ errors.temperature }}</span>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="forecast-feels-like">Odczuwalna (°C)</label>
+                        <input id="forecast-feels-like" name="feelsLike" type="number" step="any"
+                               value="{{ values.feelsLike|default('') }}"
+                               {% if errors.feelsLike is defined %}aria-invalid="true" aria-describedby="forecast-feels-like-error"{% endif %}>
+                        {% if errors.feelsLike is defined %}<span class="location-field-error" id="forecast-feels-like-error" role="alert">{{ errors.feelsLike }}</span>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="forecast-description">Opis pogody</label>
+                        <input id="forecast-description" name="description" type="text" maxlength="255"
+                               value="{{ values.description|default('') }}"
+                               {% if errors.description is defined %}aria-invalid="true" aria-describedby="forecast-description-error"{% endif %}>
+                        {% if errors.description is defined %}<span class="location-field-error" id="forecast-description-error" role="alert">{{ errors.description }}</span>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="forecast-weather-code">Kod pogody</label>
+                        <input id="forecast-weather-code" name="weatherCode" type="text" maxlength="255"
+                               value="{{ values.weatherCode|default('') }}"
+                               {% if errors.weatherCode is defined %}aria-invalid="true" aria-describedby="forecast-weather-code-error"{% endif %}>
+                        {% if errors.weatherCode is defined %}<span class="location-field-error" id="forecast-weather-code-error" role="alert">{{ errors.weatherCode }}</span>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="forecast-humidity">Wilgotność (%)</label>
+                        <input id="forecast-humidity" name="humidity" type="number" min="0" max="100" step="1"
+                               value="{{ values.humidity|default('') }}"
+                               {% if errors.humidity is defined %}aria-invalid="true" aria-describedby="forecast-humidity-error"{% endif %}>
+                        {% if errors.humidity is defined %}<span class="location-field-error" id="forecast-humidity-error" role="alert">{{ errors.humidity }}</span>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="forecast-pressure">Ciśnienie (hPa)</label>
+                        <input id="forecast-pressure" name="pressure" type="number" min="1" max="2000" step="1"
+                               value="{{ values.pressure|default('') }}"
+                               {% if errors.pressure is defined %}aria-invalid="true" aria-describedby="forecast-pressure-error"{% endif %}>
+                        {% if errors.pressure is defined %}<span class="location-field-error" id="forecast-pressure-error" role="alert">{{ errors.pressure }}</span>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="forecast-precip-prob">Szansa opadów (%)</label>
+                        <input id="forecast-precip-prob" name="precipProb" type="number" min="0" max="100" step="1"
+                               value="{{ values.precipProb|default('') }}"
+                               {% if errors.precipProb is defined %}aria-invalid="true" aria-describedby="forecast-precip-prob-error"{% endif %}>
+                        {% if errors.precipProb is defined %}<span class="location-field-error" id="forecast-precip-prob-error" role="alert">{{ errors.precipProb }}</span>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="forecast-source">Źródło</label>
+                        <input id="forecast-source" name="source" type="text" maxlength="255"
+                               value="{{ values.source|default('') }}"
+                               {% if errors.source is defined %}aria-invalid="true" aria-describedby="forecast-source-error"{% endif %}>
+                        {% if errors.source is defined %}<span class="location-field-error" id="forecast-source-error" role="alert">{{ errors.source }}</span>{% endif %}
+                    </div>
+                </div>
                 {% if stations is empty %}<p role="alert">Najpierw dodaj stację, aby utworzyć prognozę.</p>{% endif %}
-                <button type="submit" {% if stations is empty %}disabled{% endif %}>{{ forecastEditing ? 'Zapisz zmiany' : 'Dodaj prognozę' }}</button>
-                <a href="{{ path('admin', {sekcja: 'prognozy'}) }}">Anuluj</a>
+                <div class="location-buttons">
+                    <button class="admin-add" type="submit" {% if stations is empty %}disabled{% endif %}>{{ forecastEditing ? 'Zapisz zmiany' : 'Dodaj prognozę' }}</button>
+                    <a class="location-cancel" href="{{ path('admin', {sekcja: 'prognozy'}) }}">Anuluj</a>
+                </div>
             </form>
         {% elseif selected == 'miejscowosci' %}
             <p class="admin-description">Katalog miejscowości dostępnych w wyszukiwarce.</p>
@@ -212,14 +226,10 @@
                     <table aria-label="Prognozy">
                         <thead>
                             <tr>
-                                <th scope="col" rowspan="2">Stacja</th>
-                                <th scope="col" rowspan="2">Slot 3h</th>
-                                <th scope="col" rowspan="2">Temperatura</th>
-                                <th scope="colgroup" colspan="2">Akcje</th>
-                            </tr>
-                            <tr>
-                                <th scope="col">Edytuj</th>
-                                <th scope="col">Usuń</th>
+                                <th scope="col">Stacja</th>
+                                <th scope="col">Slot 3h</th>
+                                <th scope="col">Temperatura</th>
+                                <th scope="col">Akcje</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -228,17 +238,17 @@
                                     <th scope="row">{{ forecast.station.name }}</th>
                                     <td>{{ forecast.observedAt|date('d.m.Y H:i') }}</td>
                                     <td>{{ forecast.temperature|number_format(1, ',', ' ') }} °C</td>
-                                    <td><a href="{{ path('admin', {sekcja: 'prognozy', widok: 'edytuj', prognoza: forecast.id}) }}">Edytuj</a></td>
-                                    <td>
+                                    <td><div class="admin-actions">
+                                        <a href="{{ path('admin', {sekcja: 'prognozy', widok: 'edytuj', prognoza: forecast.id}) }}">Edytuj</a>
                                         <form method="post" action="{{ path('admin_forecast_delete', {id: forecast.id}) }}" data-confirm="Usunąć tę prognozę?">
                                             <input type="hidden" name="_token" value="{{ csrf_token('delete-forecast-' ~ forecast.id) }}">
                                             <button type="submit">Usuń</button>
                                         </form>
-                                    </td>
+                                    </div></td>
                                 </tr>
                             {% endfor %}
                             <tr data-forecast-empty {% if forecasts %}hidden{% endif %}>
-                                <td colspan="5">Brak prognoz.</td>
+                                <td colspan="4">Brak prognoz.</td>
                             </tr>
                         </tbody>
                     </table>

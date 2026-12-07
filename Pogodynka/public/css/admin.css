@@ -164,7 +164,7 @@ a.admin-add:hover, .location-cancel:hover { filter: brightness(1.1); }
 }
 .location-field { display: grid; align-content: start; gap: .4em; }
 .location-field label { font-weight: 600; }
-.location-field input[aria-invalid="true"] { border-color: #ffacc0; }
+.location-field [aria-invalid="true"] { border-color: #ffacc0; }
 .location-field-error {
     margin: 0;
     padding: .55rem .75rem;
@@ -176,12 +176,14 @@ a.admin-add:hover, .location-cancel:hover { filter: brightness(1.1); }
     font-weight: 600;
     line-height: 1.45;
 }
-.location-fields input {
+.location-fields :is(input, select) {
     width: 100%;
     padding: .9em .8em;
     border: 1px solid rgba(208, 220, 247, .48);
     border-radius: 10px;
     background: #262b47;
+    color: inherit;
+    font: inherit;
     font-weight: 400;
 }
 .location-fields input::placeholder { color: #e6e9fa; }
