@@ -9,13 +9,17 @@
 {% set selected = selected|default('miejscowosci') %}
 {% set formOpen = location is defined %}
 {% set editing = formOpen and location.id is not null %}
+{% set stationFormOpen = station is defined %}
+{% set stationEditing = stationFormOpen and station.id is not null %}
 {% set forecastFormOpen = forecast is defined %}
 {% set forecastEditing = forecastFormOpen and forecast.id is not null %}
 {% set heading = formOpen
     ? (editing ? 'Edycja miejscowości' : 'Dodaj miejscowość')
-    : (forecastFormOpen
-        ? (forecastEditing ? 'Edycja prognozy' : 'Dodaj prognozę')
-        : (selected == 'prognozy' ? 'Prognoza' : sections[selected])) %}
+    : (stationFormOpen
+        ? (stationEditing ? 'Edycja stacji' : 'Dodaj stację')
+        : (forecastFormOpen
+            ? (forecastEditing ? 'Edycja prognozy' : 'Dodaj prognozę')
+            : (selected == 'prognozy' ? 'Prognoza' : sections[selected]))) %}
 
 {% block title %}{{ heading }} · Panel administratora · Pogodynka{% endblock %}
 {% block stylesheets %}<link rel="stylesheet" href="/css/admin.css">{% endblock %}
@@ -76,6 +80,48 @@
                 <div class="location-buttons">
                     <button class="admin-add" type="submit">{{ editing ? 'Zapisz zmiany' : 'Dodaj' }}</button>
                     <a class="location-cancel" href="{{ path('admin') }}">Anuluj</a>
+                </div>
+            </form>
+        {% elseif stationFormOpen %}
+            <p class="admin-description">Uzupełnij dane stacji i przypisz ją do miejscowości.</p>
+            <form class="location-form" aria-label="{{ heading }}" method="post"
+                  action="{{ stationEditing ? path('admin_station_update', {id: station.id}) : path('admin_station_create') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('save-station-' ~ (station.id ?? 'new')) }}">
+                <div class="location-fields">
+                    <div class="location-field">
+                        <label for="station-name">Nazwa stacji</label>
+                        <input id="station-name" name="name" type="text" maxlength="255"
+                               value="{{ values.name|default('') }}" placeholder="np. Szczecin centrum" required
+                               {% if errors.name is defined %}aria-invalid="true" aria-describedby="station-name-error"{% endif %}
+                               {% if errors.name is defined %}autofocus{% endif %}>
+                        {% if errors.name is defined %}<p class="location-field-error" id="station-name-error">{{ errors.name }}</p>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="station-code">Kod stacji</label>
+                        <input id="station-code" name="code" type="text" maxlength="255"
+                               value="{{ values.code|default('') }}" placeholder="np. SZC-01" required
+                               {% if errors.code is defined %}aria-invalid="true" aria-describedby="station-code-error"{% endif %}
+                               {% if errors.code is defined and errors.name is not defined %}autofocus{% endif %}>
+                        {% if errors.code is defined %}<p class="location-field-error" id="station-code-error">{{ errors.code }}</p>{% endif %}
+                    </div>
+                    <div class="location-field">
+                        <label for="station-location">Miejscowość</label>
+                        <select id="station-location" name="location" required
+                                {% if errors.location is defined %}aria-invalid="true" aria-describedby="station-location-error"{% endif %}>
+                            <option value="">Wybierz miejscowość</option>
+                            {% for location in locations %}
+                                <option value="{{ location.id }}" {% if values.location|default('') == location.id %}selected{% endif %}>
+                                    {{ location.name }} · {{ location.country }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if errors.location is defined %}<p class="location-field-error" id="station-location-error">{{ errors.location }}</p>{% endif %}
+                    </div>
+                </div>
+                {% if locations is empty %}<p role="alert">Najpierw dodaj miejscowość, aby utworzyć stację.</p>{% endif %}
+                <div class="location-buttons">
+                    <button class="admin-add" type="submit" {% if locations is empty %}disabled{% endif %}>{{ stationEditing ? 'Zapisz zmiany' : 'Dodaj stację' }}</button>
+                    <a class="location-cancel" href="{{ path('admin', {sekcja: 'stacje'}) }}">Anuluj</a>
                 </div>
             </form>
         {% elseif forecastFormOpen %}
@@ -211,6 +257,51 @@
                     <form method="post" class="location-dialog-actions" data-admin-locations-target="deleteForm">
                         <input type="hidden" name="_token" data-admin-locations-target="token">
                         <button type="button" class="location-cancel" data-action="admin-locations#cancel" autofocus>Anuluj</button>
+                        <button type="submit" class="location-delete">Usuń</button>
+                    </form>
+                </dialog>
+            </section>
+        {% elseif selected == 'stacje' %}
+            <p class="admin-description">Zarządzaj stacjami pomiarowymi i ich przypisaniem do miejscowości.</p>
+            <section aria-label="Stacje" data-controller="admin-stations">
+                <div class="admin-tools">
+                    <input type="search" aria-label="Szukaj w tabeli" placeholder="Szukaj w tabeli..."
+                           data-admin-stations-target="search" data-action="input->admin-stations#filter">
+                    <a class="admin-add" href="{{ path('admin', {sekcja: 'stacje', widok: 'dodaj'}) }}">+ Dodaj stację</a>
+                </div>
+                <div class="admin-card">
+                    <table aria-label="Stacje">
+                        <thead><tr>
+                            {% for label in ['Nazwa stacji', 'Kod', 'Miejscowość', 'Akcje'] %}
+                                <th scope="col">{{ label }}</th>
+                            {% endfor %}
+                        </tr></thead>
+                        <tbody>
+                            {% for station in stations %}
+                                <tr data-admin-stations-target="row">
+                                    <th scope="row">{{ station.name }}</th>
+                                    <td>{{ station.code }}</td>
+                                    <td>{{ station.location.name }}</td>
+                                    <td><div class="admin-actions">
+                                        <a href="{{ path('admin', {sekcja: 'stacje', widok: 'edytuj', stacja: station.id}) }}" aria-label="Edytuj {{ station.name }}">Edytuj</a>
+                                        <button type="button" aria-label="Usuń {{ station.name }}" aria-haspopup="dialog"
+                                                data-action="admin-stations#askToDelete"
+                                                data-url="{{ path('admin_station_delete', {id: station.id}) }}"
+                                                data-token="{{ csrf_token('delete-station-' ~ station.id) }}">Usuń</button>
+                                    </div></td>
+                                </tr>
+                            {% endfor %}
+                            <tr {% if stations %}hidden{% endif %} data-admin-stations-target="empty"><td colspan="4">Brak stacji.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <dialog class="location-dialog" data-admin-stations-target="dialog"
+                        aria-labelledby="delete-station-title" aria-describedby="delete-station-question">
+                    <h2 id="delete-station-title">Usuwanie stacji</h2>
+                    <p id="delete-station-question">Czy chcesz usunąć stację <strong data-admin-stations-target="stationName"></strong>?</p>
+                    <form method="post" class="location-dialog-actions" data-admin-stations-target="deleteForm">
+                        <input type="hidden" name="_token" data-admin-stations-target="token">
+                        <button type="button" class="location-cancel" data-action="admin-stations#cancel" autofocus>Anuluj</button>
                         <button type="submit" class="location-delete">Usuń</button>
                     </form>
                 </dialog>

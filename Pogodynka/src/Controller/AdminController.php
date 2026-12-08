@@ -43,7 +43,26 @@ final class AdminController extends AbstractController
                 'forecasts' => $forecasts->findForAdmin(),
             ]);
         }
-        if (in_array($section, ['stacje', 'import'], true)) {
+        if ($section === 'stacje') {
+            $view = $request->query->get('widok');
+            if ($view === 'dodaj') {
+                return $this->stationForm(new Station(), $locations->findBy([], ['name' => 'ASC']));
+            }
+            if ($view === 'edytuj') {
+                $id = $request->query->getInt('stacja');
+
+                return $this->stationForm(
+                    $stations->find($id) ?? throw $this->createNotFoundException(),
+                    $locations->findBy([], ['name' => 'ASC']),
+                );
+            }
+
+            return $this->render('admin/index.html.twig', [
+                'selected' => $section,
+                'stations' => $stations->findForAdmin(),
+            ]);
+        }
+        if ($section === 'import') {
             return $this->render('admin/index.html.twig', ['selected' => $section]);
         }
 
@@ -95,6 +114,66 @@ final class AdminController extends AbstractController
         $em->flush();
 
         return $this->redirectToRoute('admin', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/stacje', name: 'admin_station_create', methods: ['POST'])]
+    #[Route('/admin/stacje/{id}', name: 'admin_station_update', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function saveStation(
+        Request $request,
+        StationRepository $stations,
+        LocationRepository $locations,
+        EntityManagerInterface $em,
+        ?int $id = null,
+    ): Response {
+        $station = $id === null ? new Station() : ($stations->find($id) ?? throw $this->createNotFoundException());
+        $this->checkToken($request, 'save-station-'.($id ?? 'new'));
+
+        $values = [
+            'name' => trim($request->request->getString('name')),
+            'code' => trim($request->request->getString('code')),
+            'location' => $request->request->getInt('location'),
+        ];
+        $location = $locations->find($values['location']);
+        $errors = [];
+
+        if ($values['name'] === '' || mb_strlen($values['name']) > 255) {
+            $errors['name'] = 'Podaj nazwę stacji (od 1 do 255 znaków).';
+        }
+        if ($values['code'] === '' || mb_strlen($values['code']) > 255) {
+            $errors['code'] = 'Podaj kod stacji (od 1 do 255 znaków).';
+        }
+        if (!$location instanceof Location) {
+            $errors['location'] = 'Wybierz prawidłową miejscowość.';
+        }
+
+        if ($errors) {
+            return $this->stationForm(
+                $station,
+                $locations->findBy([], ['name' => 'ASC']),
+                $values,
+                $errors,
+            );
+        }
+
+        $station->setName($values['name'])->setCode($values['code'])->setLocation($location);
+        $em->persist($station);
+        $em->flush();
+
+        return $this->redirectToRoute('admin', ['sekcja' => 'stacje'], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/stacje/{id}/usun', name: 'admin_station_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function deleteStation(
+        int $id,
+        Request $request,
+        StationRepository $stations,
+    ): Response {
+        $this->checkToken($request, 'delete-station-'.$id);
+        if (!$stations->deleteIfUnused($id) && $stations->find($id)) {
+            $this->addFlash('error', 'Ta stacja ma przypisane prognozy. Usuń najpierw jej prognozy, aby móc usunąć stację.');
+        }
+
+        return $this->redirectToRoute('admin', ['sekcja' => 'stacje'], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/admin/prognozy', name: 'admin_forecast_create', methods: ['POST'])]
@@ -259,6 +338,24 @@ final class AdminController extends AbstractController
                 'pressure' => $forecast->getPressure(),
                 'precipProb' => $forecast->getPrecipProb(),
                 'source' => $forecast->getSource(),
+            ],
+            'errors' => $errors,
+        ], new Response(status: $errors ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    /**
+     * @param Location[] $locations
+     */
+    private function stationForm(Station $station, array $locations, ?array $values = null, array $errors = []): Response
+    {
+        return $this->render('admin/index.html.twig', [
+            'selected' => 'stacje',
+            'station' => $station,
+            'locations' => $locations,
+            'values' => $values ?? [
+                'name' => $station->getName(),
+                'code' => $station->getCode(),
+                'location' => $station->getLocation()?->getId(),
             ],
             'errors' => $errors,
         ], new Response(status: $errors ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
