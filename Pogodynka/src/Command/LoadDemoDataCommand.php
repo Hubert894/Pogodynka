@@ -43,9 +43,27 @@ class LoadDemoDataCommand extends Command
         $this->em->persist($stWaw);
         $this->em->persist($stKrk);
 
-        $this->addForecasts($stSzc, [6, 8, 9, 6, 4]);
-        $this->addForecasts($stWaw, [5, 7, 8, 5, 3]);
-        $this->addForecasts($stKrk, [4, 6, 7, 4, 2]);
+        $this->addForecasts($stSzc, [
+            '2026-11-24' => [6, 8, 9, 6, 4],
+            '2026-11-25' => [5, 7, 8, 5, 3],
+            '2026-11-26' => [6, 9, 10, 7, 5],
+            '2026-11-27' => [4, 6, 7, 5, 3],
+            '2026-11-28' => [3, 5, 6, 4, 2],
+        ]);
+        $this->addForecasts($stWaw, [
+            '2026-11-24' => [5, 7, 8, 5, 3],
+            '2026-11-25' => [4, 6, 7, 4, 2],
+            '2026-11-26' => [5, 8, 9, 6, 4],
+            '2026-11-27' => [3, 5, 6, 4, 2],
+            '2026-11-28' => [2, 4, 5, 3, 1],
+        ]);
+        $this->addForecasts($stKrk, [
+            '2026-11-24' => [4, 6, 7, 4, 2],
+            '2026-11-25' => [3, 5, 6, 3, 1],
+            '2026-11-26' => [4, 7, 8, 5, 3],
+            '2026-11-27' => [2, 4, 5, 3, 1],
+            '2026-11-28' => [1, 3, 4, 2, 0],
+        ]);
 
         $admin = (new User())
             ->setEmail('admin@pogodynka.pl')
@@ -59,20 +77,36 @@ class LoadDemoDataCommand extends Command
         return Command::SUCCESS;
     }
 
-    private function addForecasts(Station $station, array $temps): void
+    /**
+     * @param array<string, list<int|float>> $byDay
+     */
+    private function addForecasts(Station $station, array $byDay): void
     {
-        $start = new \DateTimeImmutable('2026-11-24 09:00:00');
+        $dayIndex = 0;
+        foreach ($byDay as $day => $temps) {
+            $start = new \DateTimeImmutable($day.' 09:00:00');
 
-        foreach ($temps as $i => $temp) {
-            $forecast = (new Forecast())
-                ->setStation($station)
-                ->setObservedAt($start->modify('+' . ($i * 3) . ' hours'))
-                ->setTemperature((float) $temp)
-                ->setFeelsLike((float) $temp - 2)
-                ->setDescription('Częściowe zachmurzenie')
-                ->setPrecipProb(10 + ($i * 5));
+            foreach ($temps as $i => $temp) {
+                $precip = min(90, 8 + ($i * 5) + ($dayIndex * 6));
+                $code = $precip >= 35 ? 'rain' : ($precip >= 20 ? 'cloud' : ($i === 2 ? 'sun' : 'suncloud'));
+                $hour = $start->modify('+'.($i * 3).' hours');
 
-            $this->em->persist($forecast);
+                $forecast = (new Forecast())
+                    ->setStation($station)
+                    ->setObservedAt($hour)
+                    ->setTemperature((float) $temp)
+                    ->setFeelsLike((float) $temp - 2)
+                    ->setDescription($code === 'rain' ? 'Opady deszczu' : ($code === 'sun' ? 'Słonecznie' : 'Częściowe zachmurzenie'))
+                    ->setWeatherCode($code)
+                    ->setPrecipProb($precip)
+                    ->setHumidity(min(95, 55 + ($i * 4) + ($dayIndex * 5)))
+                    ->setPressure(1010 + $i - $dayIndex)
+                    ->setSource('manual');
+
+                $this->em->persist($forecast);
+            }
+
+            ++$dayIndex;
         }
     }
 }

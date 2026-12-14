@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}404 · Pogodynka{% endblock %}
+
+{% block body %}
+<div class="error-page">
+    <a class="brand" href="{{ path('home') }}">
+        <img class="brand__mark" src="/images/logo-mark.png" alt="">
+        <span class="brand__name">Pogodynka</span>
+    </a>
+    <p class="error-page__code">404</p>
+    <h1 class="error-page__title">Nie znaleziono strony</h1>
+    <p class="error-page__text">Ten adres nie istnieje albo miejscowość nie jest w bazie.</p>
+    <a class="error-page__btn" href="{{ path('home') }}">Wróć do prognozy</a>
+</div>
+{% endblock %}

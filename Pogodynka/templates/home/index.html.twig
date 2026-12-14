@@ -3,7 +3,7 @@
 {% block title %}Pogodynka{% endblock %}
 
 {% block body %}
-<div class="page" data-controller="pogodynka">
+<div class="page" data-controller="pogodynka" data-pogodynka-default-city-value="Szczecin">
     <header class="header">
         <a class="brand" href="{{ path('home') }}">
             <img class="brand__mark" src="/images/logo-mark.png" alt="">
@@ -22,18 +22,20 @@
         <ul class="search__suggest" data-pogodynka-target="suggest" hidden></ul>
     </form>
 
-    <section class="hero">
+    <p class="forecast-status" data-pogodynka-target="status" hidden></p>
+
+    <section class="hero" data-pogodynka-target="hero">
         <div class="hero__content">
-            <p class="hero__date">WTOREK / 24 LISTOPADA 2026</p>
+            <p class="hero__date" data-pogodynka-target="dateLabel">WTOREK / 24 LISTOPADA 2026</p>
             <h1 class="hero__city" data-pogodynka-target="cityName">Szczecin</h1>
             <div class="hero__row">
-                <p class="hero__temp">8°</p>
+                <p class="hero__temp" data-pogodynka-target="temp">8°</p>
                 <div class="hero__meta">
-                    <p class="hero__cond">Częściowe zachmurzenie</p>
-                    <p class="hero__feels">Odczuwalna 6°</p>
+                    <p class="hero__cond" data-pogodynka-target="cond">Częściowe zachmurzenie</p>
+                    <p class="hero__feels" data-pogodynka-target="feels">Odczuwalna 6°</p>
                 </div>
             </div>
-            <p class="hero__minmax"><span>↓ Min. 4°</span><span>↑ Maks. 9°</span></p>
+            <p class="hero__minmax" data-pogodynka-target="minmax"><span>↓ 4°</span><span>↑ 9°</span></p>
         </div>
         <div class="hero__art" aria-hidden="true">
             <img class="hero__illustration" src="/images/hero-weather.png" alt="">
@@ -87,11 +89,12 @@
                     <span class="hour__precip"><strong>40%</strong> opadów</span>
                 </button>
             </div>
+            <p class="forecast-empty" data-pogodynka-target="hoursEmpty" hidden>Brak prognozy co 3 godziny dla tej miejscowości.</p>
         </section>
 
         <section class="panel panel--days-list" data-view="hours">
             <h3 class="panel__title">Przegląd dni</h3>
-            <ul class="days">
+            <ul class="days" data-pogodynka-target="daysList">
                 <li class="day">
                     <span>Wtorek</span>
                     <img class="day__icon" src="/images/wx-suncloud.png" alt="">
@@ -118,6 +121,7 @@
                     <span>2° / 6°</span>
                 </li>
             </ul>
+            <p class="forecast-empty" data-pogodynka-target="daysListEmpty" hidden>Brak danych dziennych.</p>
         </section>
 
         <section class="panel panel--daily" data-view="days" hidden>
@@ -127,56 +131,49 @@
                     <span class="daily-card__day">Wtorek</span>
                     <img class="daily-card__icon" src="/images/wx-suncloud.png" alt="">
                     <span class="daily-card__max">9°</span>
-                    <span class="daily-card__min">4°</span>
+                    <span class="daily-card__min">min. 4°</span>
                 </button>
                 <button type="button" class="daily-card">
                     <span class="daily-card__day">Środa</span>
                     <img class="daily-card__icon" src="/images/wx-sun.svg" alt="">
                     <span class="daily-card__max">8°</span>
-                    <span class="daily-card__min">3°</span>
+                    <span class="daily-card__min">min. 3°</span>
                 </button>
                 <button type="button" class="daily-card">
                     <span class="daily-card__day">Czwartek</span>
                     <img class="daily-card__icon" src="/images/wx-cloud.png" alt="">
                     <span class="daily-card__max">10°</span>
-                    <span class="daily-card__min">5°</span>
+                    <span class="daily-card__min">min. 5°</span>
                 </button>
                 <button type="button" class="daily-card">
                     <span class="daily-card__day">Piątek</span>
                     <img class="daily-card__icon" src="/images/wx-rain.png" alt="">
                     <span class="daily-card__max">7°</span>
-                    <span class="daily-card__min">4°</span>
+                    <span class="daily-card__min">min. 4°</span>
                 </button>
                 <button type="button" class="daily-card">
                     <span class="daily-card__day">Sobota</span>
                     <img class="daily-card__icon" src="/images/wx-cloud.png" alt="">
                     <span class="daily-card__max">6°</span>
-                    <span class="daily-card__min">2°</span>
+                    <span class="daily-card__min">min. 2°</span>
                 </button>
             </div>
+            <p class="forecast-empty" data-pogodynka-target="dailyEmpty" hidden>Brak prognozy dziennej dla tej miejscowości.</p>
         </section>
 
         <section class="panel panel--conditions" data-view="days" hidden>
-            <h3 class="panel__title">Warunki o 12:00</h3>
-            <ul class="conditions">
-                <li class="conditions__row">
-                    <span>Wilgotność</span>
-                    <strong>76%</strong>
-                </li>
-                <li class="conditions__row">
-                    <span>Ciśnienie</span>
-                    <strong>1018 hPa</strong>
-                </li>
-                <li class="conditions__row">
-                    <span>Szansa opadów</span>
-                    <strong>10%</strong>
-                </li>
+            <h3 class="panel__title">Warunki</h3>
+            <ul class="conditions" data-pogodynka-target="conditions">
+                <li class="conditions__row"><span>Wilgotność</span><strong data-pogodynka-target="humidity">76%</strong></li>
+                <li class="conditions__row"><span>Ciśnienie</span><strong data-pogodynka-target="pressure">1018 hPa</strong></li>
+                <li class="conditions__row"><span>Szansa opadów</span><strong data-pogodynka-target="precip">10%</strong></li>
             </ul>
+            <p class="forecast-empty" data-pogodynka-target="conditionsEmpty" hidden>Brak szczegółów warunków.</p>
         </section>
     </div>
 
     <footer class="footer">
-        <p>Dane przykładowe · Czas lokalny</p>
+        <p data-pogodynka-target="footerNote">Dane przykładowe · Czas lokalny</p>
         <p>Prognoza nie zastępuje ostrzeżeń IMGW.</p>
     </footer>
 </div>
