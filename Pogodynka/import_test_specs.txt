@@ -1,0 +1,54 @@
+PRZYKŁADOWE PLIKI IMPORTU PROGNOZ
+=================================
+
+Pliki:
+- przyklad_importu.csv
+- przyklad_importu.xlsx
+
+Oba pliki zawierają te same dane. CSV jest zapisany jako UTF-8 z separatorem
+średnikowym, dzięki czemu liczby dziesiętne mogą używać przecinka.
+XLSX zawiera arkusz "Prognozy" i dane w pierwszym arkuszu.
+
+Wymagane kolumny:
+- station_code — kod istniejącej stacji, np. SZC-01
+- observed_at — data i czas w formacie RRRR-MM-DD GG:MM
+- temperature — temperatura w °C (przecinek lub kropka dziesiętna)
+
+Kolumny opcjonalne:
+- feels_like — temperatura odczuwalna w °C
+- description — opis pogody (maksymalnie 255 znaków)
+- weather_code — kod pogody (maksymalnie 255 znaków)
+- humidity — wilgotność jako liczba całkowita od 0 do 100
+- pressure — ciśnienie jako liczba całkowita od 1 do 2000 hPa
+- precip_prob — prawdopodobieństwo opadów jako liczba całkowita od 0 do 100
+- source — źródło prognozy (maksymalnie 255 znaków)
+
+Kody stacji w przykładach (dane polecenia app:load-demo-data):
+- SZC-01 — Szczecin centrum
+- WAW-01 — Warszawa centrum
+- KRK-01 — Kraków centrum
+
+Oczekiwany wynik walidacji:
+- 7 niepustych wierszy danych
+- 3 poprawne: wiersze 2–4 (dodanie, jeśli te sloty nie istnieją)
+- 4 błędne:
+  - wiersz 5: kod stacji SZC-99 nie istnieje
+  - wiersz 6: godzina 10:00 nie rozpoczyna slotu co 3 godziny
+  - wiersz 7: temperatura nie jest liczbą
+  - wiersz 8: duplikat stacji i slotu z wiersza 2
+
+Przy pierwszym imporcie do bazy z danymi demo, przy założeniu że sloty
+z 16 grudnia 2026 nie istnieją, należy wybrać import 3 poprawnych wierszy:
+- dodano: 3
+- zaktualizowano: 0
+- pominięto błędnych: 4
+
+Po ponownym wczytaniu jednego z tych samych plików, te same 3 poprawne
+sloty powinny zostać zaktualizowane zamiast dodane:
+- dodano: 0
+- zaktualizowano: 3
+- pominięto błędnych: 4
+
+Jeśli baza ma już prognozy dla któregoś z tych slotów, liczby "do dodania"
+i "do aktualizacji" w podglądzie odpowiednio się zmienią. Synchronizacja
+zewnętrznych danych nie jest częścią tych plików.

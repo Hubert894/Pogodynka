@@ -4,8 +4,10 @@ namespace App\Controller\Api;
 
 use App\Entity\Forecast;
 use App\Entity\Location;
+use App\Entity\Station;
 use App\Repository\ForecastRepository;
 use App\Repository\LocationRepository;
+use App\Repository\StationRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -35,8 +37,17 @@ final class ForecastController extends AbstractController
         Request $request,
         LocationRepository $locations,
         ForecastRepository $forecasts,
+        StationRepository $stations,
     ): JsonResponse {
-        $location = $this->resolveLocation($request, $locations);
+        $stationId = $request->query->getInt('station');
+        $station = $stationId > 0 ? $stations->find($stationId) : null;
+        if ($stationId > 0 && !$station instanceof Station) {
+            return $this->json(['error' => 'Stacja nie istnieje.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $location = $station instanceof Station
+            ? $station->getLocation()
+            : $this->resolveLocation($request, $locations);
         if ($location === null) {
             return $this->json(['error' => 'Miejscowość nie istnieje.'], Response::HTTP_NOT_FOUND);
         }
@@ -45,7 +56,9 @@ final class ForecastController extends AbstractController
         $to = $this->parseDate($request->query->getString('to'), true);
 
         /** @var Forecast[] $items */
-        $items = $forecasts->findForLocation($location, $from, $to);
+        $items = $station instanceof Station
+            ? $forecasts->findForStation($station, $from, $to)
+            : $forecasts->findForLocation($location, $from, $to);
         $hourly = [];
         foreach ($items as $forecast) {
             $hourly[] = $this->serializeHour($forecast);
@@ -86,6 +99,11 @@ final class ForecastController extends AbstractController
                 'name' => $location->getName(),
                 'country' => $location->getCountry(),
             ],
+            'station' => $station instanceof Station ? [
+                'id' => $station->getId(),
+                'name' => $station->getName(),
+                'code' => $station->getCode(),
+            ] : null,
             'current' => $current,
             'dateLabel' => $current
                 ? $this->formatDateLabel(new \DateTimeImmutable($current['observedAt']))

@@ -20,6 +20,9 @@
         : (forecastFormOpen
             ? (forecastEditing ? 'Edycja prognozy' : 'Dodaj prognozę')
             : (selected == 'prognozy' ? 'Prognoza' : sections[selected]))) %}
+{% if selected == 'import' and importPreview|default(false) %}
+    {% set heading = 'Walidacja wierszy' %}
+{% endif %}
 
 {% block title %}{{ heading }} · Panel administratora · Pogodynka{% endblock %}
 {% block stylesheets %}<link rel="stylesheet" href="/css/admin.css">{% endblock %}
@@ -345,8 +348,131 @@
                     </table>
                 </div>
             </section>
+        {% elseif selected == 'import' %}
+            {% if importResult is defined and importResult %}
+                <section class="import-result" aria-live="polite">
+                    <div class="import-result__icon" aria-hidden="true">✓</div>
+                    <h2>Import zakończony</h2>
+                    <p>Plik <strong>{{ importResult.filename }}</strong> został przetworzony.</p>
+                    <p class="import-result__count">Liczba zaimportowanych wierszy: {{ importResult.count }}.</p>
+                    <p>Dodano: {{ importResult.added }} · Zaktualizowano: {{ importResult.updated }}</p>
+                    {% if importResult.skipped > 0 %}<p>Pominięto błędnych wierszy: {{ importResult.skipped }}.</p>{% endif %}
+                    <a class="admin-add" href="{{ path('admin', {sekcja: 'import', nowy: 1}) }}">Importuj kolejny plik</a>
+                </section>
+            {% elseif importPreview is defined and importPreview %}
+                <p class="admin-description">{{ importPreview.filename }} <span aria-hidden="true">·</span> {{ importPreview.created_at }} <span aria-hidden="true">·</span> {{ importPreview.rows|length }} wierszy</p>
+                <div class="import-summary" aria-label="Podsumowanie walidacji">
+                    <article><strong>{{ importPreview.add_count }}</strong><span>Do dodania</span></article>
+                    <article><strong>{{ importPreview.update_count }}</strong><span>Do aktualizacji</span></article>
+                    <article class="{% if importPreview.error_count > 0 %}import-summary__errors{% endif %}"><strong>{{ importPreview.error_count }}</strong><span>Błędne wiersze</span></article>
+                </div>
+                {% if importPreview.error_count > 0 %}
+                    <section class="import-errors" aria-labelledby="import-errors-title">
+                        <h2 id="import-errors-title">Błędy w pliku</h2>
+                        <ul>
+                            {% for row in importPreview.rows %}
+                                {% for error in row.errors %}
+                                    <li><strong>Wiersz {{ row.number }}</strong><span>{{ error }}</span></li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+                <div class="import-actions">
+                    <form method="post" action="{{ path('admin_import_apply') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('forecast-import-apply') }}">
+                        <button class="admin-add" type="submit" {% if importPreview.valid_count == 0 %}disabled{% endif %}>
+                            Importuj {{ importPreview.valid_count }} poprawnych wierszy
+                        </button>
+                    </form>
+                    <a class="location-cancel" href="{{ path('admin', {sekcja: 'import', nowy: 1}) }}">Nowy plik</a>
+                </div>
+                <details class="import-details">
+                    <summary>Podgląd wszystkich wierszy</summary>
+                    <div class="admin-card">
+                        <table aria-label="Wiersze importu">
+                            <thead><tr><th scope="col">Wiersz</th><th scope="col">Kod stacji</th><th scope="col">Data</th><th scope="col">Temperatura</th><th scope="col">Wynik</th></tr></thead>
+                            <tbody>
+                                {% for row in importPreview.rows %}
+                                    <tr>
+                                        <th scope="row">{{ row.number }}</th>
+                                        <td>{{ row.data.station_code|default('—') }}</td>
+                                        <td>{{ row.data.observed_at|default('—') }}</td>
+                                        <td>{{ row.data.temperature|default('—') }}</td>
+                                        <td>{{ row.errors ? row.errors|join(' ') : (row.action == 'update' ? 'Aktualizacja' : 'Dodanie') }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            {% else %}
+                <p class="admin-description">Wczytaj plik z prognozami. Przed zapisem sprawdzisz poprawność każdego wiersza.</p>
+                <section class="import-card" aria-labelledby="import-card-title">
+                    <div class="import-card__heading">
+                        <h2 id="import-card-title">Import z pliku</h2>
+                        <a href="{{ path('admin_import_template') }}">Pobierz szablon <span aria-hidden="true">↓</span></a>
+                    </div>
+                    <form method="post" action="{{ path('admin_import_preview') }}" enctype="multipart/form-data">
+                        <input type="hidden" name="_token" value="{{ csrf_token('forecast-import-preview') }}">
+                        <div class="import-drop" data-import-drop>
+                            <div>
+                                <strong data-import-filename>Przeciągnij plik Excel lub CSV</strong>
+                                <span>Obsługiwane formaty: .xlsx (pierwszy arkusz), .csv (maks. 5 MB)</span>
+                            </div>
+                            <input id="import-file" class="import-file-input" type="file" name="import_file" accept=".xlsx,.csv" aria-label="Plik Excel lub CSV" required data-import-file>
+                            <button class="location-cancel" type="button" data-import-choose>Wybierz plik</button>
+                        </div>
+                        <p class="import-note">Wymagane kolumny: station_code, observed_at, temperature. Istniejący slot tej samej stacji zostanie zaktualizowany.</p>
+                        <button class="admin-add" type="submit">Sprawdź wiersze</button>
+                    </form>
+                </section>
+                <section class="import-sync" aria-labelledby="sync-title">
+                    <h2 id="sync-title">Synchronizacja danych</h2>
+                    <p>Odśwież zapisane prognozy przez API i podejrzyj dane wybranej stacji.</p>
+                    <form class="import-sync__form" data-sync-form data-endpoint="{{ path('api_forecast') }}">
+                        <div class="import-sync__fields">
+                            <div>
+                                <label for="sync-range">Zakres</label>
+                                <select id="sync-range" name="range">
+                                    <option value="all">Wszystkie zapisane prognozy</option>
+                                    <option value="1">Dzisiaj</option>
+                                    <option value="3">Najbliższe 3 dni</option>
+                                    <option value="7">Najbliższe 7 dni</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="sync-station">Wybierz stację</label>
+                                <select id="sync-station" name="station" required {% if stations is empty %}disabled{% endif %}>
+                                    <option value="">Wybierz stację</option>
+                                    {% for station in stations %}
+                                        <option value="{{ station.id }}">{{ station.name }} ({{ station.code }}) · {{ station.location.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button class="admin-add" type="submit" {% if stations is empty %}disabled{% endif %} data-sync-submit>Synchronizuj</button>
+                        </div>
+                    </form>
+                    {% if stations is empty %}
+                        <p class="import-sync__note">Brak stacji. Dodaj stację, aby pobrać prognozy.</p>
+                    {% endif %}
+                    <p class="import-sync__status" role="status" aria-live="polite" data-sync-status hidden></p>
+                    <section class="import-sync__result" aria-label="Wynik synchronizacji" data-sync-result hidden>
+                        <h3 data-sync-heading></h3>
+                        <p data-sync-meta></p>
+                        <div class="admin-card">
+                            <table aria-label="Prognozy pobrane z API">
+                                <thead>
+                                    <tr><th scope="col">Data i godzina</th><th scope="col">Temperatura</th><th scope="col">Warunki</th><th scope="col">Wilgotność</th><th scope="col">Opady</th></tr>
+                                </thead>
+                                <tbody data-sync-rows></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </section>
+            {% endif %}
         {% else %}
-            <p class="admin-description">TODO</p>
+            <p class="admin-description">Wybierz sekcję administracyjną.</p>
         {% endif %}
     </main>
 </div>

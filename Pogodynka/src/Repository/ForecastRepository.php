@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Forecast;
 use App\Entity\Location;
+use App\Entity\Station;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -43,6 +44,30 @@ class ForecastRepository extends ServiceEntityRepository
             ->join('f.station', 's')
             ->andWhere('s.location = :location')
             ->setParameter('location', $location)
+            ->orderBy('f.observedAt', 'ASC');
+
+        if ($from !== null) {
+            $qb->andWhere('f.observedAt >= :from')->setParameter('from', $from);
+        }
+
+        if ($to !== null) {
+            $qb->andWhere('f.observedAt <= :to')->setParameter('to', $to);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * @return Forecast[]
+     */
+    public function findForStation(
+        Station $station,
+        ?\DateTimeImmutable $from = null,
+        ?\DateTimeImmutable $to = null,
+    ): array {
+        $qb = $this->createQueryBuilder('f')
+            ->andWhere('f.station = :station')
+            ->setParameter('station', $station)
             ->orderBy('f.observedAt', 'ASC');
 
         if ($from !== null) {

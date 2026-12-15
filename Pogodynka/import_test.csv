@@ -1,0 +1,8 @@
+station_code;observed_at;temperature;feels_like;description;weather_code;humidity;pressure;precip_prob;source
+SZC-01;2026-12-16 00:00;-1,5;-3,0;Pogodnie;clear;72;1015;5;przyklad
+WAW-01;2026-12-16 03:00;4,0;2,5;Lekkie zachmurzenie;cloudy;65;1012;10;przyklad
+KRK-01;2026-12-16 06:00;2,5;1,0;"Przelotne opady, słabe";rain;88;1008;45;przyklad
+SZC-99;2026-12-16 09:00;3,0;1,0;Nieznany kod stacji;cloudy;70;1010;15;przyklad
+SZC-01;2026-12-16 10:00;5,0;4,0;Godzina poza slotem;clear;60;1014;0;przyklad
+WAW-01;2026-12-16 12:00;ciepło;5,0;Nieprawidłowa temperatura;cloudy;55;1011;10;przyklad
+SZC-01;2026-12-16 00:00;-2,0;-4,0;Duplikat pierwszego wiersza;clear;75;1015;5;przyklad

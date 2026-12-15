@@ -8,6 +8,8 @@ use App\Entity\Station;
 use App\Repository\ForecastRepository;
 use App\Repository\LocationRepository;
 use App\Repository\StationRepository;
+use App\Service\ForecastImportException;
+use App\Service\ForecastImportService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -63,19 +65,101 @@ final class AdminController extends AbstractController
             ]);
         }
         if ($section === 'import') {
-            return $this->render('admin/index.html.twig', ['selected' => $section]);
+            $session = $request->getSession();
+            if ($request->query->getBoolean('nowy')) {
+                $session->remove('forecast_import_preview');
+                $session->remove('forecast_import_result');
+            }
+            $result = $session->get('forecast_import_result');
+            $session->remove('forecast_import_result');
+
+            return $this->render('admin/index.html.twig', [
+                'selected' => $section,
+                'stations' => $stations->findForAdmin(),
+                'importPreview' => $session->get('forecast_import_preview'),
+                'importResult' => $result,
+            ]);
         }
 
         $view = $request->query->get('widok');
         if ($view === 'dodaj') {
             return $this->locationForm(new Location());
         }
+
         if ($view === 'edytuj') {
             $id = $request->query->getInt('miasto');
             return $this->locationForm($locations->find($id) ?? throw $this->createNotFoundException());
         }
 
         return $this->render('admin/index.html.twig', ['cities' => $locations->findBy([], ['name' => 'ASC', 'id' => 'ASC'])]);
+    }
+
+    #[Route('/admin/import/szablon', name: 'admin_import_template', methods: ['GET'])]
+    public function importTemplate(): Response
+    {
+        $content = "station_code,observed_at,temperature,feels_like,description,weather_code,humidity,pressure,precip_prob,source\r\n";
+        $response = new Response("\xEF\xBB\xBF".$content, Response::HTTP_OK, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+        $response->headers->set('Content-Disposition', 'attachment; filename="szablon_prognoz.csv"');
+
+        return $response;
+    }
+
+    #[Route('/admin/import/podglad', name: 'admin_import_preview', methods: ['POST'])]
+    public function previewImport(Request $request, ForecastImportService $imports, StationRepository $stations, ForecastRepository $forecasts): Response
+    {
+        $this->checkToken($request, 'forecast-import-preview');
+        $request->getSession()->remove('forecast_import_preview');
+        $request->getSession()->remove('forecast_import_result');
+        $file = $request->files->get('import_file');
+        if (!$file instanceof \Symfony\Component\HttpFoundation\File\UploadedFile) {
+            $this->addFlash('error', 'Wybierz plik CSV lub XLSX do importu.');
+
+            return $this->redirectToRoute('admin', ['sekcja' => 'import'], Response::HTTP_SEE_OTHER);
+        }
+
+        try {
+            $request->getSession()->set('forecast_import_preview', $imports->preview($file, $stations, $forecasts));
+        } catch (ForecastImportException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+        }
+
+        return $this->redirectToRoute('admin', ['sekcja' => 'import'], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/admin/import/zastosuj', name: 'admin_import_apply', methods: ['POST'])]
+    public function applyImport(
+        Request $request,
+        ForecastImportService $imports,
+        StationRepository $stations,
+        ForecastRepository $forecasts,
+        EntityManagerInterface $em,
+    ): Response {
+        $this->checkToken($request, 'forecast-import-apply');
+        $session = $request->getSession();
+        $preview = $session->get('forecast_import_preview');
+        if (!is_array($preview) || !is_array($preview['rows'] ?? null)) {
+            $this->addFlash('error', 'Podgląd importu wygasł. Wczytaj plik ponownie.');
+
+            return $this->redirectToRoute('admin', ['sekcja' => 'import'], Response::HTTP_SEE_OTHER);
+        }
+
+        try {
+            $counts = $imports->import($preview['rows'], $stations, $forecasts, $em);
+            $session->set('forecast_import_result', [
+                'filename' => $preview['filename'],
+                'added' => $counts['added'],
+                'updated' => $counts['updated'],
+                'count' => $counts['added'] + $counts['updated'],
+                'skipped' => $preview['error_count'],
+            ]);
+            $session->remove('forecast_import_preview');
+        } catch (ForecastImportException $exception) {
+            $this->addFlash('error', $exception->getMessage());
+        }
+
+        return $this->redirectToRoute('admin', ['sekcja' => 'import'], Response::HTTP_SEE_OTHER);
     }
 
     #[Route('/admin/miejscowosci', name: 'admin_location_create', methods: ['POST'])]
