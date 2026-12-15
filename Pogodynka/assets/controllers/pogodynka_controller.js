@@ -1,7 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 
 export default class extends Controller {
-    static targets = ['input', 'suggest', 'cityName', 'forecastGrid', 'hours', 'daily', 'toggle'];
+    static targets = ['input', 'suggest'];
 
     connect() {
         this.timer = null;
@@ -37,46 +37,6 @@ export default class extends Controller {
         }
     }
 
-    onToggle(event) {
-        const btn = event.target.closest('[data-mode]');
-        if (!btn || !this.hasToggleTarget) {
-            return;
-        }
-
-        const mode = btn.dataset.mode;
-
-        this.toggleTarget.querySelectorAll('.toggle__btn').forEach((el) => {
-            el.classList.toggle('toggle__btn--active', el === btn);
-        });
-
-        this.forecastGridTarget.dataset.mode = mode;
-        this.forecastGridTarget.querySelectorAll('[data-view]').forEach((panel) => {
-            panel.hidden = panel.dataset.view !== mode;
-        });
-    }
-
-    onHourClick(event) {
-        const slot = event.target.closest('.hour');
-        if (!slot || !this.hasHoursTarget) {
-            return;
-        }
-
-        this.hoursTarget.querySelectorAll('.hour').forEach((el) => {
-            el.classList.toggle('hour--active', el === slot);
-        });
-    }
-
-    onDailyClick(event) {
-        const card = event.target.closest('.daily-card');
-        if (!card || !this.hasDailyTarget) {
-            return;
-        }
-
-        this.dailyTarget.querySelectorAll('.daily-card').forEach((el) => {
-            el.classList.toggle('daily-card--active', el === card);
-        });
-    }
-
     async searchLocations(q) {
         try {
             const response = await fetch('/api/locations?q=' + encodeURIComponent(q));
@@ -106,9 +66,9 @@ export default class extends Controller {
             button.className = 'search__suggest-item';
             button.textContent = item.name + (item.country ? ', ' + item.country : '');
             button.addEventListener('click', () => {
-                this.cityNameTarget.textContent = item.name;
-                this.inputTarget.value = item.name;
-                this.hideSuggest();
+                const url = new URL(this.inputTarget.form.action);
+                url.searchParams.set('location', item.id);
+                window.location.assign(url);
             });
             li.appendChild(button);
             this.suggestTarget.appendChild(li);
