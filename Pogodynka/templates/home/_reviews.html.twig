@@ -1,0 +1,56 @@
+<section class="reviews" id="opinie" aria-labelledby="reviews-title">
+    <h2 class="forecast-head__title" id="reviews-title">Opinie o prognozie</h2>
+    <p class="reviews__context">{{ location.name }} · {{ day ? day.name ~ ', ' ~ day.date|date('d.m.Y') : forecast.observedAt|date('d.m.Y, H:i') }}</p>
+
+    {% for message in app.flashes(tokenId) %}
+        <p class="reviews__success" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <div class="reviews__grid">
+        <form class="panel review-form" method="post" action="{{ reviewUrl }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(tokenId) }}">
+            {% if errors.form is defined %}
+                <p class="review-form__error" role="alert">{{ errors.form }}</p>
+            {% endif %}
+
+            <fieldset class="rating" {% if errors.rating is defined %}aria-describedby="rating-error"{% endif %}>
+                <legend>Twoja ocena</legend>
+                <div class="rating__stars">
+                    {% for value in 1..5 %}
+                        <input type="radio" name="rating" id="rating-{{ value }}" value="{{ value }}"
+                               required {{ rating is same as(value ~ '') ? 'checked' : '' }}>
+                        <label for="rating-{{ value }}" aria-label="{{ value }} z 5 gwiazdek">★</label>
+                    {% endfor %}
+                </div>
+                {% if errors.rating is defined %}
+                    <p class="review-form__error" id="rating-error" role="alert">{{ errors.rating }}</p>
+                {% endif %}
+            </fieldset>
+
+            <label for="review-content">Treść opinii <small>(maks. {{ maxLength }} znaków)</small></label>
+            <textarea id="review-content" name="content" rows="4" required maxlength="{{ maxLength }}"
+                      {% if errors.content is defined %}aria-invalid="true" aria-describedby="content-error"{% endif %}>{{ content }}</textarea>
+            {% if errors.content is defined %}
+                <p class="review-form__error" id="content-error" role="alert">{{ errors.content }}</p>
+            {% endif %}
+            <button type="submit" class="review-form__submit">Dodaj opinię</button>
+        </form>
+
+        <div class="panel reviews__list">
+            <h3 class="panel__title">Opinie ({{ reviews|length }})</h3>
+            {% for review in reviews %}
+                <article class="review">
+                    <div class="review__header">
+                        <span class="review__stars" role="img" aria-label="Ocena {{ review.rating }} z 5">
+                            {% for value in 1..5 %}{{ value <= review.rating ? '★' : '☆' }}{% endfor %}
+                        </span>
+                        <time datetime="{{ review.createdAt|date('c') }}">{{ review.createdAt|date('d.m.Y, H:i', 'Europe/Warsaw') }}</time>
+                    </div>
+                    <p>{{ review.content }}</p>
+                </article>
+            {% else %}
+                <p>Ta prognoza nie ma jeszcze opinii.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
