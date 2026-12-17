@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}500 · Pogodynka{% endblock %}
+
+{% block body %}
+<div class="error-page">
+    <a class="brand" href="{{ path('home') }}">
+        <img class="brand__mark" src="/images/logo-mark.png" alt="">
+        <span class="brand__name">Pogodynka</span>
+    </a>
+    <p class="error-page__code">500</p>
+    <h1 class="error-page__title">Coś poszło nie tak</h1>
+    <p class="error-page__text">Błąd po stronie serwera. Spróbuj ponownie za chwilę.</p>
+    <a class="error-page__btn" href="{{ path('home') }}">Wróć do prognozy</a>
+</div>
+{% endblock %}

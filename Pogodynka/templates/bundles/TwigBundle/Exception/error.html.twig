@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ status_code }} · Pogodynka{% endblock %}
+
+{% block body %}
+<div class="error-page">
+    <a class="brand" href="{{ path('home') }}">
+        <img class="brand__mark" src="/images/logo-mark.png" alt="">
+        <span class="brand__name">Pogodynka</span>
+    </a>
+    <p class="error-page__code">{{ status_code }}</p>
+    <h1 class="error-page__title">Wystąpił błąd</h1>
+    <p class="error-page__text">{{ status_text|default('Spróbuj wrócić do prognozy.') }}</p>
+    <a class="error-page__btn" href="{{ path('home') }}">Wróć do prognozy</a>
+</div>
+{% endblock %}

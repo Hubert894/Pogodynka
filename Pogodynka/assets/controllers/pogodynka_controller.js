@@ -55,7 +55,11 @@ export default class extends Controller {
         this.suggestTarget.innerHTML = '';
 
         if (!items.length) {
-            this.hideSuggest();
+            const li = document.createElement('li');
+            li.className = 'search__suggest-empty';
+            li.textContent = 'Nie znaleziono miejscowości';
+            this.suggestTarget.appendChild(li);
+            this.suggestTarget.hidden = false;
             return;
         }
 

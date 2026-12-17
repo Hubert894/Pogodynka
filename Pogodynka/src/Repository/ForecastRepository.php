@@ -59,4 +59,29 @@ class ForecastRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * @return Forecast[]
+     */
+    public function findForLocation(
+        Location $location,
+        ?\DateTimeImmutable $from = null,
+        ?\DateTimeImmutable $to = null,
+    ): array {
+        $qb = $this->createQueryBuilder('f')
+            ->join('f.station', 's')
+            ->andWhere('s.location = :location')
+            ->setParameter('location', $location)
+            ->orderBy('f.observedAt', 'ASC');
+
+        if ($from !== null) {
+            $qb->andWhere('f.observedAt >= :from')->setParameter('from', $from);
+        }
+
+        if ($to !== null) {
+            $qb->andWhere('f.observedAt <= :to')->setParameter('to', $to);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }

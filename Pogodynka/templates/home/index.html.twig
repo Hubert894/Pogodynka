@@ -108,7 +108,7 @@
                         <span class="daily-card__day">{{ item.name }}</span>
                         <img class="daily-card__icon" src="/images/{{ icons[item.forecast.weatherCode]|default(icons.suncloud) }}" alt="">
                         <span class="daily-card__max">{{ item.max }}°</span>
-                        <span class="daily-card__min">{{ item.min }}°</span>
+                        <span class="daily-card__min">min. {{ item.min }}°</span>
                     </a>
                 {% endfor %}
             </div>
